@@ -29,6 +29,10 @@ interface Category {
   updatedAt: string;
 }
 
+const TH = "sticky top-0 z-10 bg-white border-b border-slate-200 py-3 px-3.5 text-left whitespace-nowrap";
+const ACT = "group relative p-1.5 rounded-lg text-slate-500 transition-colors cursor-pointer";
+const TIP = "pointer-events-none absolute -top-8 right-0 z-20 hidden whitespace-nowrap rounded-md bg-[#1c2238] px-2 py-1 text-[11px] font-semibold text-white group-hover:block group-focus-visible:block";
+
 export default function CategoriesPage() {
   return (
     <PermissionGuard permission="products.view">
@@ -253,14 +257,14 @@ function CategoriesPageContent() {
     <SidebarLayout>
       <div className="bm-page">
         <PageHeader title="Category Segments" subtitle={<>Manage classification folders, tags &amp; product segment metrics</>}>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold border border-emerald-100 bg-emerald-50 text-emerald-700">
+          <span className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               PostgreSQL Active
             </span><button
               onClick={openAddModal}
-              className="px-3.5 py-1.5 bg-violet-600 hover:bg-violet-700 text-white rounded-lg text-[11.5px] font-black flex items-center gap-1.5 transition-all cursor-pointer"
+              className="h-9 px-4 bg-brand hover:bg-brand-hover text-white rounded-[10px] text-[12.5px] font-semibold flex items-center gap-2 shadow-sm shadow-brand/30 transition-colors cursor-pointer"
             >
-              <Plus size={14} />
+              <Plus size={15} />
               Add Category
             </button>
         </PageHeader>
@@ -283,124 +287,134 @@ function CategoriesPageContent() {
         )}
 
 
-        {/* ── Compact Stat Bar ────────────────────────────────────── */}
-        <div className="bm-stats">
-          <span className="font-semibold text-slate-500">
-            <b className="text-[13px] text-slate-900">{stats.total}</b> total categories
-          </span>
-          <span className="w-px h-4 bg-slate-200" />
-          <span className="font-semibold text-emerald-600">
-            <b className="text-[13px]">{stats.active}</b> active
-          </span>
-          <span className="w-px h-4 bg-slate-200" />
-          <span className="font-semibold text-slate-500">
-            <b className="text-[13px] text-slate-500">{stats.inactive}</b> inactive
-          </span>
-          <span className="w-px h-4 bg-slate-200" />
-          <span className="font-semibold text-violet-600">
-            <b className="text-[13px]">{stats.totalLinkedProducts}</b> catalog products linked
-          </span>
+        {/* ── Summary Cards ──────────────────────────────────────── */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            { label: "Total Categories", value: stats.total, hint: "In this list", tone: "text-brand", icon: <FolderTree size={15} /> },
+            { label: "Active", value: stats.active, hint: "In use", tone: "text-emerald-600", icon: <CheckCircle size={15} /> },
+            { label: "Inactive", value: stats.inactive, hint: "Switched off", tone: "text-slate-500", icon: <Info size={15} /> },
+            { label: "Products Linked", value: stats.totalLinkedProducts, hint: "In these categories", tone: "text-brand", icon: <Layers size={15} /> },
+          ].map((c) => (
+            <div key={c.label} className="rounded-[14px] border border-slate-200 bg-white p-2 shadow-xs">
+              <div className="flex items-center gap-2 px-2 pt-1 pb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                <span className="text-slate-400">{c.icon}</span>
+                {c.label}
+              </div>
+              <div className="rounded-[10px] bg-slate-50 px-3 py-2.5">
+                <div className="text-[25px] leading-tight font-semibold text-[#1c2238]">{c.value}</div>
+                <div className={`mt-2 text-[11px] font-semibold ${c.tone}`}>{c.hint}</div>
+              </div>
+            </div>
+          ))}
         </div>
 
-        {/* ── Search & Toolbar Action Area ───────────────────────────── */}
+        {/* ── Search & Status ───────────────────────────────────── */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative flex-1 min-w-[220px]">
-            <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
-              <Search size={14} />
-            </span>
+          <div className="relative w-full sm:w-[300px]">
+            <Search className="absolute left-3 top-[11px] text-slate-400 pointer-events-none" size={14} />
             <input
               type="text"
               value={searchQuery}
               onChange={handleSearchChange}
-              placeholder="Search categories by name..."
-              className="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 rounded-lg text-[11.5px] font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500"
+              placeholder="Search categories by name"
+              aria-label="Search categories"
+              className="w-full h-9 pl-9 pr-3 bg-white border border-slate-200 rounded-[10px] text-[12.5px] text-[#1c2238] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand"
             />
           </div>
 
-          <select
-            value={filterStatus}
-            onChange={handleStatusFilterChange}
-            className="py-2 px-2.5 bg-white border border-slate-200 rounded-lg text-[11.5px] font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500 cursor-pointer"
-          >
-            <option value="All">All Statuses</option>
-            <option value="Active">Active</option>
-            <option value="Inactive">Inactive</option>
-          </select>
+          <div className="flex-1" />
+
+          <div role="tablist" aria-label="Status filter" className="flex rounded-[10px] border border-slate-200 bg-white p-[3px]">
+            {["All", "Active", "Inactive"].map((s) => (
+              <button
+                key={s}
+                type="button"
+                role="tab"
+                aria-selected={filterStatus === s}
+                onClick={() => {
+                  setFilterStatus(s);
+                  fetchCategories(searchQuery, s);
+                }}
+                className={`px-3.5 py-1 rounded-[7px] text-[12.5px] font-semibold transition-colors cursor-pointer ${
+                  filterStatus === s ? "bg-brand/10 text-brand" : "text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* ── Category Data Table ────────────────────────────────────── */}
-        <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-          <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100 bg-slate-50/60">
-            <p className="text-[11px] font-semibold text-slate-500">
-              Showing <span className="text-slate-900 font-bold">{categories.length}</span> category segment(s)
-            </p>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-[11.5px] border-collapse">
+        <div className={`bg-white rounded-[14px] border border-slate-200 overflow-hidden transition-opacity ${loading && categories.length > 0 ? "opacity-60" : ""}`}>
+          <div className="overflow-auto max-h-[65vh] min-h-[180px]">
+            <table className="w-full text-left text-[12.5px] border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-400 font-extrabold uppercase tracking-wider text-[9px] bg-slate-50">
-                  <th className="py-2.5 px-3">Name</th>
-                  <th className="py-2.5 px-3">Description</th>
-                  <th className="py-2.5 px-3 text-center">Status</th>
-                  <th className="py-2.5 px-3 text-center">Linked Products</th>
-                  <th className="py-2.5 px-3">Created Date</th>
-                  <th className="py-2.5 px-3 text-right">Actions</th>
+                <tr className="text-[12px] font-semibold text-slate-500">
+                  <th className={TH}>Category</th>
+                  <th className={TH}>Description</th>
+                  <th className={TH}>Status</th>
+                  <th className={TH}>Linked products</th>
+                  <th className={TH}>Created</th>
+                  <th className={`${TH} !text-right`}>Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {loading ? (
-                  <tr>
-                    <td colSpan={6} className="text-center py-12 text-slate-400 font-medium">
-                      <div className="flex items-center justify-center gap-2">
-                        <div className="w-4 h-4 border-2 border-violet-500 border-t-transparent rounded-full animate-spin"></div>
-                        Fetching records from PostgreSQL...
-                      </div>
-                    </td>
-                  </tr>
+                {loading && categories.length === 0 ? (
+                  Array.from({ length: 4 }).map((_, i) => (
+                    <tr key={i} aria-busy="true">
+                      <td colSpan={6} className="px-3.5 py-3">
+                        <div className="h-8 rounded-lg bg-slate-100 animate-pulse" />
+                      </td>
+                    </tr>
+                  ))
                 ) : categories.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="text-center py-16 text-slate-400 font-medium">
-                      <Layers className="mx-auto mb-2 text-slate-300" size={32} />
-                      No categories found. Click Add Category to create one.
+                    <td colSpan={6} className="text-center py-14">
+                      <Layers className="mx-auto mb-2 text-slate-300" size={36} />
+                      <p className="text-[13px] font-semibold text-slate-700">No categories found</p>
+                      <p className="text-[12px] text-slate-500 mt-1">Click Add Category to create one.</p>
                     </td>
                   </tr>
                 ) : (
                   categories.map((cat) => (
-                    <tr key={cat.id} className="hover:bg-slate-50/70 transition-colors">
+                    <tr key={cat.id} className="hover:bg-slate-50/80 transition-colors">
                       {/* Name */}
-                      <td className="py-2 px-3 font-bold text-slate-900">{cat.name}</td>
+                      <td className="px-3.5 py-2.5">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-[34px] h-[34px] rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-400 shrink-0">
+                            <FolderTree size={15} />
+                          </div>
+                          <span className="font-semibold text-[#1c2238]">{cat.name}</span>
+                        </div>
+                      </td>
 
                       {/* Description */}
-                      <td className="py-2 px-3 text-slate-500 max-w-xs truncate" title={cat.description}>
+                      <td className="px-3.5 py-2.5 text-slate-500 max-w-xs truncate" title={cat.description}>
                         {cat.description || <span className="italic text-slate-300">No description</span>}
                       </td>
 
                       {/* Status */}
-                      <td className="py-2 px-3 text-center">
-                        <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-extrabold border ${
-                          cat.status === "Active"
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-100"
-                            : "bg-slate-50 text-slate-600 border-slate-200"
+                      <td className="px-3.5 py-2.5">
+                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11.5px] font-semibold ${
+                          cat.status === "Active" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"
                         }`}>
-                          <span className={`w-1.5 h-1.5 rounded-full ${cat.status === "Active" ? "bg-emerald-500" : "bg-slate-400"}`} />
+                          <span className="w-1.5 h-1.5 rounded-full bg-current" />
                           {cat.status}
                         </span>
                       </td>
 
                       {/* Product Count */}
-                      <td className="py-2 px-3 text-center">
-                        <span className={`px-2 py-0.5 rounded-md font-extrabold text-[10.5px] ${
-                          cat.productCount > 0
-                            ? "bg-violet-100 text-violet-700"
-                            : "bg-slate-50 text-slate-400 border border-slate-200/60"
+                      <td className="px-3.5 py-2.5">
+                        <span className={`inline-block px-2.5 py-0.5 rounded-md text-[11.5px] font-semibold ${
+                          cat.productCount > 0 ? "bg-brand/10 text-brand" : "bg-slate-50 text-slate-500"
                         }`}>
                           {cat.productCount} {cat.productCount === 1 ? "Product" : "Products"}
                         </span>
                       </td>
 
                       {/* Created Date */}
-                      <td className="py-2 px-3 text-slate-500">
+                      <td className="px-3.5 py-2.5 text-slate-500 whitespace-nowrap">
                         {new Date(cat.createdAt).toLocaleDateString("en-IN", {
                           year: "numeric",
                           month: "short",
@@ -409,21 +423,23 @@ function CategoriesPageContent() {
                       </td>
 
                       {/* Actions */}
-                      <td className="py-2 px-3 text-right">
-                        <div className="flex items-center justify-end gap-1">
+                      <td className="px-3.5 py-2.5 text-right">
+                        <div className="flex items-center justify-end gap-0.5">
                           <button
                             onClick={() => openEditModal(cat)}
-                            title="Edit Segment"
-                            className="p-1 rounded-md hover:bg-slate-100 text-slate-500 hover:text-slate-800 transition-colors"
+                            aria-label="Edit category"
+                            className={`${ACT} hover:bg-slate-100 hover:text-slate-800`}
                           >
-                            <Edit2 size={13} />
+                            <Edit2 size={15} />
+                            <span className={TIP}>Edit category</span>
                           </button>
                           <button
                             onClick={() => openDeleteModal(cat)}
-                            title="Delete Segment"
-                            className="p-1 rounded-md hover:bg-rose-50 text-slate-500 hover:text-rose-600 transition-colors"
+                            aria-label="Delete category"
+                            className={`${ACT} hover:bg-rose-50 hover:text-rose-600`}
                           >
-                            <Trash2 size={13} />
+                            <Trash2 size={15} />
+                            <span className={TIP}>Delete category</span>
                           </button>
                         </div>
                       </td>
@@ -432,6 +448,10 @@ function CategoriesPageContent() {
                 )}
               </tbody>
             </table>
+          </div>
+
+          <div className="px-4 py-2.5 border-t border-slate-200 text-[12px] font-medium text-slate-500">
+            Showing {categories.length} {categories.length === 1 ? "category" : "categories"}
           </div>
         </div>
 

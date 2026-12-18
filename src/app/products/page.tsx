@@ -38,7 +38,7 @@ import {
   AlertCircle,
   ChevronLeft,
   ChevronRight,
-  Sparkles,
+  Check,
 } from "lucide-react";
 import { getCachedStoreConfig } from "@/lib/storeConfig";
 
@@ -505,28 +505,38 @@ function ProductsPageContent() {
     }
   };
 
+  const hasActiveFilters =
+    searchQuery !== "" ||
+    filterCategory !== "All" ||
+    filterWarehouse !== "All" ||
+    filterBrand !== "All" ||
+    filterStatus !== "All" ||
+    quickFilter !== "all";
+
   return (
     <SidebarLayout>
       <div className="bm-page">
         <PageHeader title="Product Inventory Management" subtitle={<>Manage SKUs, barcodes, pricing, stock levels &amp; warehouses</>}>
           <button
               onClick={() => { setActiveModal("import"); setImportResult(null); setImportJsonText(""); }}
-              className="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-600 rounded-lg text-[11.5px] font-bold flex items-center gap-1.5 transition-colors border border-violet-100 cursor-pointer"
+              className="h-9 px-3.5 bg-white hover:bg-slate-50 text-[#1c2238] rounded-[10px] text-[12.5px] font-semibold flex items-center gap-2 transition-colors border border-slate-200 cursor-pointer"
             >
-              <Upload size={13} />
+              <Upload size={14} />
               <span>Import CSV</span>
-            </button><button
+            </button>
+          <button
               onClick={handleExportCsv}
-              className="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-600 rounded-lg text-[11.5px] font-bold flex items-center gap-1.5 transition-colors border border-violet-100 cursor-pointer"
+              className="h-9 px-3.5 bg-white hover:bg-slate-50 text-[#1c2238] rounded-[10px] text-[12.5px] font-semibold flex items-center gap-2 transition-colors border border-slate-200 cursor-pointer"
             >
-              <Download size={13} />
+              <Download size={14} />
               <span>Export CSV</span>
-            </button><CanDo permission="products.create">
+            </button>
+          <CanDo permission="products.create">
               <button
                 onClick={handleOpenCreate}
-                className="px-3.5 py-1.5 bg-violet-600 hover:bg-violet-700 text-white rounded-lg text-[11.5px] font-black flex items-center gap-1.5 transition-all cursor-pointer"
+                className="h-9 px-4 bg-brand hover:bg-brand-hover text-white rounded-[10px] text-[12.5px] font-semibold flex items-center gap-2 shadow-sm shadow-brand/30 transition-colors cursor-pointer"
               >
-                <Plus size={14} />
+                <Plus size={15} />
                 <span>New Product</span>
               </button>
             </CanDo>
@@ -535,12 +545,11 @@ function ProductsPageContent() {
         
         {/* Toast Notification */}
         {toast && (
-          <div className={`fixed bottom-6 right-6 z-50 px-5 py-3 rounded-2xl shadow-2xl border text-xs font-bold flex items-center gap-3 animate-in fade-in slide-in-from-bottom-2 ${
-            toast.type === "success" ? "bg-emerald-900 text-emerald-100 border-emerald-700" :
-            toast.type === "error" ? "bg-rose-900 text-rose-100 border-rose-700" :
-            "bg-slate-900 text-slate-100 border-slate-700"
-          }`}>
-            <Sparkles size={16} className="text-emerald-400" />
+          <div
+            role="status"
+            className="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl bg-white border border-slate-200 shadow-lg text-[12.5px] font-semibold text-[#1c2238] flex items-center gap-3 animate-in fade-in slide-in-from-bottom-2"
+          >
+            <span className={`w-2 h-2 rounded-full ${toast.type === "success" ? "bg-emerald-500" : toast.type === "error" ? "bg-rose-500" : "bg-brand"}`} />
             <span>{toast.message}</span>
           </div>
         )}
@@ -563,51 +572,83 @@ function ProductsPageContent() {
           </div>
         )}
 
-        {/* Compact Stat Bar */}
-        <div className="bm-stats">
-          <button
-            onClick={() => setQuickFilter("all")}
-            className={`cursor-pointer ${quickFilter === "all" ? "font-black text-slate-900" : "font-semibold text-slate-500 hover:text-slate-700"}`}
-          >
-            <b className="text-[13px]">{totalProductsCount}</b> total products
-          </button>
-          <span className="w-px h-4 bg-slate-200" />
-          <button
-            onClick={() => setQuickFilter("low")}
-            className={`cursor-pointer ${quickFilter === "low" ? "font-black text-amber-700" : "font-semibold text-amber-600 hover:text-amber-700"}`}
-          >
-            <b className="text-[13px]">{products.filter((p) => p.currentStock <= p.minStock && p.currentStock > 0).length}</b> low stock
-          </button>
-          <span className="w-px h-4 bg-slate-200" />
-          <button
-            onClick={() => setQuickFilter("out")}
-            className={`cursor-pointer ${quickFilter === "out" ? "font-black text-rose-700" : "font-semibold text-rose-600 hover:text-rose-700"}`}
-          >
-            <b className="text-[13px]">{products.filter((p) => p.currentStock <= 0).length}</b> out of stock
-          </button>
-          <span className="w-px h-4 bg-slate-200" />
-          <span className="font-semibold text-slate-500">
-            <b className="text-[13px] text-slate-900">{currencySymbol}{products.reduce((sum, p) => sum + p.purchasePrice * p.currentStock, 0).toLocaleString("en-IN", { maximumFractionDigits: 0 })}</b> stock value
-          </span>
-        </div>
+        {/* Summary Cards (same numbers as before: counts come from the rows loaded on this page) */}
+        {(() => {
+          const lowCount = products.filter((p) => p.currentStock <= p.minStock && p.currentStock > 0).length;
+          const outCount = products.filter((p) => p.currentStock <= 0).length;
+          const stockValue = products.reduce((sum, p) => sum + p.purchasePrice * p.currentStock, 0);
+          const cards: {
+            key: string;
+            label: string;
+            value: React.ReactNode;
+            hint: string;
+            hintClass: string;
+            scope: string;
+            icon: React.ReactNode;
+            active?: boolean;
+            onClick?: () => void;
+          }[] = [
+            { key: "all", label: "Total Products", value: totalProductsCount, hint: "Products listed", hintClass: "text-emerald-600", scope: "On this page", icon: <Boxes size={15} />, active: quickFilter === "all", onClick: () => setQuickFilter("all") },
+            { key: "low", label: "Low Stock", value: lowCount, hint: "Needs reorder", hintClass: "text-amber-600", scope: "On this page", icon: <AlertTriangle size={15} />, active: quickFilter === "low", onClick: () => setQuickFilter("low") },
+            { key: "out", label: "Out of Stock", value: outCount, hint: "No stock left", hintClass: "text-rose-600", scope: "On this page", icon: <AlertCircle size={15} />, active: quickFilter === "out", onClick: () => setQuickFilter("out") },
+            { key: "value", label: "Stock Value", value: <>{currencySymbol}{stockValue.toLocaleString("en-IN", { maximumFractionDigits: 0 })}</>, hint: "At purchase price", hintClass: "text-emerald-600", scope: "On this page", icon: <Layers size={15} /> },
+          ];
+          return (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {cards.map((c) => {
+                const inner = (
+                  <>
+                    <div className="flex items-center gap-2 px-2 pt-1 pb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                      <span className="text-slate-400">{c.icon}</span>
+                      {c.label}
+                    </div>
+                    <div className="rounded-[10px] bg-slate-50 px-3 py-2.5">
+                      <div className="text-[26px] leading-tight font-semibold text-[#1c2238]">{c.value}</div>
+                      <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500">
+                        <span className={`font-semibold ${c.hintClass}`}>{c.hint}</span>
+                        <span>{c.scope}</span>
+                      </div>
+                    </div>
+                  </>
+                );
+                const base = "text-left rounded-[14px] border bg-white p-2 shadow-xs transition-colors";
+                return c.onClick ? (
+                  <button
+                    key={c.key}
+                    type="button"
+                    onClick={c.onClick}
+                    aria-pressed={c.active}
+                    className={`${base} cursor-pointer ${c.active ? "border-brand/40 ring-4 ring-brand/10" : "border-slate-200 hover:border-slate-300"}`}
+                  >
+                    {inner}
+                  </button>
+                ) : (
+                  <div key={c.key} className={`${base} border-slate-200`}>{inner}</div>
+                );
+              })}
+            </div>
+          );
+        })()}
 
         {/* Filter Controls Bar */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative flex-1 min-w-[220px]">
-            <Search className="absolute left-3 top-2.5 text-slate-400" size={14} />
+          <div className="relative w-full sm:w-[300px]">
+            <Search className="absolute left-3 top-[11px] text-slate-400" size={14} />
             <input
               type="text"
-              placeholder="Search Name, SKU, Barcode..."
+              placeholder="Search by name, SKU or barcode"
+              aria-label="Search products"
               value={searchQuery}
               onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-              className="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 rounded-lg text-[11.5px] font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500"
+              className="w-full h-9 pl-9 pr-3 bg-white border border-slate-200 rounded-[10px] text-[12.5px] text-[#1c2238] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand"
             />
           </div>
 
           <select
             value={filterCategory}
+            aria-label="Filter by category"
             onChange={(e) => { setFilterCategory(e.target.value); setCurrentPage(1); }}
-            className="py-2 px-2.5 bg-white border border-slate-200 rounded-lg text-[11.5px] font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500 cursor-pointer"
+            className="h-9 px-2.5 bg-white border border-slate-200 rounded-[10px] text-[12.5px] font-semibold text-slate-600 focus:outline-none focus:ring-2 focus:ring-brand/40 cursor-pointer"
           >
             <option value="All">Category</option>
             {categoriesList.map((c) => (
@@ -617,8 +658,9 @@ function ProductsPageContent() {
 
           <select
             value={filterWarehouse}
+            aria-label="Filter by warehouse"
             onChange={(e) => { setFilterWarehouse(e.target.value); setCurrentPage(1); }}
-            className="py-2 px-2.5 bg-white border border-slate-200 rounded-lg text-[11.5px] font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500 cursor-pointer"
+            className="h-9 px-2.5 bg-white border border-slate-200 rounded-[10px] text-[12.5px] font-semibold text-slate-600 focus:outline-none focus:ring-2 focus:ring-brand/40 cursor-pointer"
           >
             <option value="All">Warehouse</option>
             {warehousesList.map((w) => (
@@ -626,58 +668,79 @@ function ProductsPageContent() {
             ))}
           </select>
 
-          <select
-            value={filterStatus}
-            onChange={(e) => { setFilterStatus(e.target.value); setCurrentPage(1); }}
-            className="py-2 px-2.5 bg-white border border-slate-200 rounded-lg text-[11.5px] font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500 cursor-pointer"
-          >
-            <option value="All">Status</option>
-            <option value="Active">Active Only</option>
-            <option value="Inactive">Inactive Only</option>
-          </select>
+          <div className="flex-1" />
+
+          <div role="tablist" aria-label="Status filter" className="flex rounded-[10px] border border-slate-200 bg-white p-[3px]">
+            {(["All", "Active", "Inactive"] as const).map((s) => (
+              <button
+                key={s}
+                type="button"
+                role="tab"
+                aria-selected={filterStatus === s}
+                onClick={() => { setFilterStatus(s); setCurrentPage(1); }}
+                className={`px-3.5 py-1 rounded-[7px] text-[12.5px] font-semibold transition-colors cursor-pointer ${
+                  filterStatus === s ? "bg-brand/10 text-brand" : "text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Loading Skeletons */}
         {loading && products.length === 0 && (
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-xs">
-            {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="h-12 bg-slate-100 rounded-xl animate-pulse" />
-            ))}
+          <div className="bg-white rounded-[14px] border border-slate-200 overflow-hidden" aria-busy="true" aria-label="Loading products">
+            <div className="h-11 border-b border-slate-200 bg-white" />
+            <div className="p-4 space-y-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <div className="w-[34px] h-[34px] rounded-lg bg-slate-100 animate-pulse" />
+                  <div className="flex-1 space-y-1.5">
+                    <div className="h-3 w-1/3 bg-slate-100 rounded animate-pulse" />
+                    <div className="h-2.5 w-1/5 bg-slate-100 rounded animate-pulse" />
+                  </div>
+                  <div className="h-3 w-20 bg-slate-100 rounded animate-pulse" />
+                </div>
+              ))}
+            </div>
           </div>
         )}
 
         {/* Product Catalog Table */}
-        {!loading && (
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-[11.5px]">
+        {(products.length > 0 || !loading) && (
+          <div className={`bg-white rounded-[14px] border border-slate-200 overflow-hidden transition-opacity ${loading ? "opacity-60" : ""}`}>
+            <div className="overflow-auto max-h-[65vh] min-h-[180px]">
+              <table className="w-full text-left border-collapse text-[12.5px]">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-[9px] font-extrabold uppercase text-slate-400 tracking-wider">
-                    <th className="py-2.5 px-3 w-8">
+                  <tr className="text-[12px] font-semibold text-slate-500">
+                    <th className="sticky top-0 z-10 bg-white border-b border-slate-200 py-3 px-3.5 w-10">
                       <button
+                        type="button"
+                        role="checkbox"
+                        aria-checked={products.length > 0 && selectedRowIds.size === products.length}
+                        aria-label="Select all products on this page"
                         onClick={() =>
                           setSelectedRowIds((prev) =>
                             prev.size === products.length ? new Set() : new Set(products.map((p) => p.id))
                           )
                         }
-                        className="w-3.5 h-3.5 rounded border border-slate-300 flex items-center justify-center cursor-pointer"
+                        className={`w-4 h-4 rounded border flex items-center justify-center cursor-pointer transition-colors ${
+                          selectedRowIds.size === products.length && products.length > 0 ? "bg-brand border-brand" : "border-slate-300 bg-white hover:border-slate-400"
+                        }`}
                       >
-                        {selectedRowIds.size === products.length && products.length > 0 && (
-                          <span className="w-2 h-2 bg-violet-600 rounded-xs" />
-                        )}
+                        {selectedRowIds.size === products.length && products.length > 0 && <Check size={11} className="text-white" strokeWidth={3} />}
                       </button>
                     </th>
-                    <th className="py-2.5 px-3">Image</th>
-                    <th className="py-2.5 px-3">Product & SKU</th>
-                    <th className="py-2.5 px-3">Category</th>
-                    <th className="py-2.5 px-3">Brand</th>
-                    <th className="py-2.5 px-3 text-right">Price</th>
-                    <th className="py-2.5 px-3">Stock Level</th>
-                    <th className="py-2.5 px-3 text-center">Status</th>
-                    <th className="py-2.5 px-3 text-right">Actions</th>
+                    <th className="sticky top-0 z-10 bg-white border-b border-slate-200 py-3 px-3.5">Product</th>
+                    <th className="sticky top-0 z-10 bg-white border-b border-slate-200 py-3 px-3.5">SKU &amp; Barcode</th>
+                    <th className="sticky top-0 z-10 bg-white border-b border-slate-200 py-3 px-3.5">Price</th>
+                    <th className="sticky top-0 z-10 bg-white border-b border-slate-200 py-3 px-3.5">Stock</th>
+                    <th className="sticky top-0 z-10 bg-white border-b border-slate-200 py-3 px-3.5">Status</th>
+                    <th className="sticky top-0 z-10 bg-white border-b border-slate-200 py-3 px-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 font-medium">
+                <tbody className="divide-y divide-slate-100">
                   {products.map((p) => {
                     const isLow = p.currentStock <= p.minStock && p.currentStock > 0;
                     const isOut = p.currentStock <= 0;
@@ -685,11 +748,25 @@ function ProductsPageContent() {
                     const stockPct = Math.min(100, Math.round((p.currentStock / (p.maximumStock || p.minStock * 4 || 50)) * 100));
                     const isChecked = selectedRowIds.has(p.id);
 
+                    const isActive = p.status === "Active";
+                    const statusLabel = isOut ? "Out of Stock" : !isActive ? p.status : isLow ? "Low Stock" : p.status;
+                    const statusTone = isOut
+                      ? "bg-rose-50 text-rose-700"
+                      : !isActive
+                      ? "bg-slate-100 text-slate-600"
+                      : isLow
+                      ? "bg-amber-50 text-amber-700"
+                      : "bg-emerald-50 text-emerald-700";
+
                     return (
-                      <tr key={p.id} className="hover:bg-slate-50/70 transition-colors">
+                      <tr key={p.id} className={`transition-colors hover:bg-slate-50/80 ${isChecked ? "bg-brand/5" : ""}`}>
                         {/* Select */}
-                        <td className="py-2 px-3">
+                        <td className="py-2.5 px-3.5">
                           <button
+                            type="button"
+                            role="checkbox"
+                            aria-checked={isChecked}
+                            aria-label={`Select ${p.name}`}
                             onClick={() =>
                               setSelectedRowIds((prev) => {
                                 const next = new Set(prev);
@@ -697,94 +774,95 @@ function ProductsPageContent() {
                                 return next;
                               })
                             }
-                            className={`w-3.5 h-3.5 rounded border flex items-center justify-center cursor-pointer ${isChecked ? "bg-violet-600 border-violet-600" : "border-slate-300"}`}
+                            className={`w-4 h-4 rounded border flex items-center justify-center cursor-pointer transition-colors ${isChecked ? "bg-brand border-brand" : "border-slate-300 bg-white hover:border-slate-400"}`}
                           >
-                            {isChecked && <span className="w-1.5 h-1.5 bg-white rounded-xs" />}
+                            {isChecked && <Check size={11} className="text-white" strokeWidth={3} />}
                           </button>
                         </td>
 
-                        {/* Image */}
-                        <td className="py-2 px-3">
-                          {p.imageUrl ? (
-                            <img src={p.imageUrl} alt={p.name} className="w-7 h-7 rounded-md object-cover border border-slate-200" />
-                          ) : (
-                            <div className="w-7 h-7 rounded-md bg-slate-100 flex items-center justify-center text-slate-400 border border-slate-200">
-                              <ImageIcon size={13} />
+                        {/* Product (thumbnail, name, category and brand) */}
+                        <td className="py-2.5 px-3.5">
+                          <div className="flex items-center gap-2.5">
+                            {p.imageUrl ? (
+                              <img src={p.imageUrl} alt={p.name} className="w-[34px] h-[34px] rounded-lg object-cover border border-slate-200 shrink-0" />
+                            ) : (
+                              <div className="w-[34px] h-[34px] rounded-lg bg-slate-50 flex items-center justify-center text-slate-400 border border-slate-200 shrink-0">
+                                <ImageIcon size={15} />
+                              </div>
+                            )}
+                            <div className="min-w-0">
+                              <div className="font-semibold text-[#1c2238] truncate max-w-[260px]">{p.name}</div>
+                              <div className="text-[11px] text-slate-500 truncate max-w-[260px]">
+                                {p.category || "—"} · {p.brand || "Generic"}
+                              </div>
                             </div>
-                          )}
+                          </div>
                         </td>
 
-                        {/* Product & SKU */}
-                        <td className="py-2 px-3">
-                          <div className="font-bold text-slate-900">{p.name}</div>
-                          <div className="font-mono text-[9.5px] text-slate-400">{p.sku}</div>
-                        </td>
-
-                        {/* Category */}
-                        <td className="py-2 px-3 text-slate-600">
-                          {p.category}
-                        </td>
-
-                        {/* Brand */}
-                        <td className="py-2 px-3 text-slate-600">
-                          {p.brand || "Generic"}
+                        {/* SKU & Barcode */}
+                        <td className="py-2.5 px-3.5">
+                          <div className="font-mono text-[12px] font-semibold text-[#1c2238]">{p.sku}</div>
+                          <div className="font-mono text-[11px] text-slate-500">{p.barcode || "No barcode"}</div>
                         </td>
 
                         {/* Price */}
-                        <td className="py-2 px-3 text-right font-mono font-bold text-slate-900">
+                        <td className="py-2.5 px-3.5 font-semibold text-[#1c2238] tabular-nums">
                           {currencySymbol}{p.sellingPrice.toFixed(2)}
                         </td>
 
                         {/* Stock Level */}
-                        <td className="py-2 px-3">
+                        <td className="py-2.5 px-3.5">
                           <div className="flex items-center">
-                            <span className="w-14 h-[5px] rounded-full bg-slate-100 overflow-hidden inline-block mr-1.5">
+                            <span className="w-14 h-[5px] rounded-full bg-slate-100 overflow-hidden inline-block mr-2">
                               <span
                                 className={`block h-full rounded-full ${isOut ? "bg-rose-500" : isLow ? "bg-amber-500" : "bg-emerald-500"}`}
                                 style={{ width: `${isOut ? 0 : Math.max(stockPct, 4)}%` }}
                               />
                             </span>
-                            <span className="font-semibold text-slate-600">{p.currentStock} {p.unit}</span>
+                            <span className="font-semibold text-[#1c2238] tabular-nums">{p.currentStock}</span>
+                            <span className="ml-1 text-[11px] text-slate-500">{p.unit}</span>
                           </div>
                         </td>
 
                         {/* Status */}
-                        <td className="py-2 px-3 text-center">
-                          <span className={`text-[9.5px] font-extrabold px-2 py-0.5 rounded-full ${
-                            isOut ? "bg-slate-100 text-slate-500" : "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                          }`}>
-                            {isOut ? "Out of Stock" : p.status}
+                        <td className="py-2.5 px-3.5">
+                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11.5px] font-semibold ${statusTone}`}>
+                            <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                            {statusLabel}
                           </span>
                         </td>
 
                         {/* Actions */}
-                        <td className="py-2 px-3 text-right">
-                          <div className="flex items-center justify-end gap-1">
+                        <td className="py-2.5 px-3.5 text-right">
+                          <div className="flex items-center justify-end gap-0.5">
                             <button
                               onClick={() => handleOpenBarcode(p)}
-                              title="Print Barcode Label"
-                              className="p-1 hover:bg-slate-100 text-slate-500 hover:text-slate-800 rounded-md transition-colors cursor-pointer"
+                              aria-label="Print barcode label"
+                              className="group relative p-1.5 hover:bg-slate-100 text-slate-500 hover:text-slate-800 rounded-lg transition-colors cursor-pointer"
                             >
-                              <Barcode size={13} />
+                              <Barcode size={15} />
+                              <span className="pointer-events-none absolute -top-8 right-0 z-20 hidden whitespace-nowrap rounded-md bg-[#1c2238] px-2 py-1 text-[11px] font-semibold text-white group-hover:block group-focus-visible:block">Print barcode label</span>
                             </button>
 
                             <CanDo permission="products.edit">
                               <button
                                 onClick={() => handleOpenEdit(p)}
-                                title="Edit Product Parameters"
-                                className="p-1 hover:bg-slate-100 text-slate-600 hover:text-slate-900 rounded-md transition-colors cursor-pointer"
+                                aria-label="Edit product"
+                                className="group relative p-1.5 hover:bg-slate-100 text-slate-500 hover:text-slate-800 rounded-lg transition-colors cursor-pointer"
                               >
-                                <Edit2 size={13} />
+                                <Edit2 size={15} />
+                                <span className="pointer-events-none absolute -top-8 right-0 z-20 hidden whitespace-nowrap rounded-md bg-[#1c2238] px-2 py-1 text-[11px] font-semibold text-white group-hover:block group-focus-visible:block">Edit product</span>
                               </button>
                             </CanDo>
 
                             <CanDo permission="products.delete">
                               <button
                                 onClick={() => { setSelectedProduct(p); setActiveModal("deleteConfirm"); }}
-                                title="Soft Delete Product"
-                                className="p-1 hover:bg-rose-50 text-rose-500 hover:text-rose-700 rounded-md transition-colors cursor-pointer"
+                                aria-label="Delete product"
+                                className="group relative p-1.5 hover:bg-rose-50 text-slate-500 hover:text-rose-600 rounded-lg transition-colors cursor-pointer"
                               >
-                                <Trash2 size={13} />
+                                <Trash2 size={15} />
+                                <span className="pointer-events-none absolute -top-8 right-0 z-20 hidden whitespace-nowrap rounded-md bg-[#1c2238] px-2 py-1 text-[11px] font-semibold text-white group-hover:block group-focus-visible:block">Delete product</span>
                               </button>
                             </CanDo>
                           </div>
@@ -795,9 +873,29 @@ function ProductsPageContent() {
 
                   {products.length === 0 && (
                     <tr>
-                      <td colSpan={9} className="py-12 text-center text-slate-400">
+                      <td colSpan={7} className="py-14 text-center">
                         <PackageOpen className="mx-auto mb-2 text-slate-300" size={36} />
-                        <p className="text-xs font-semibold">No products match the selected catalog filters.</p>
+                        <p className="text-[13px] font-semibold text-slate-700">No products found</p>
+                        <p className="text-[12px] text-slate-500 mt-1">
+                          {hasActiveFilters ? "No products match the selected search and filters." : "Add your first product to get started."}
+                        </p>
+                        {hasActiveFilters && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSearchQuery("");
+                              setFilterCategory("All");
+                              setFilterWarehouse("All");
+                              setFilterBrand("All");
+                              setFilterStatus("All");
+                              setQuickFilter("all");
+                              setCurrentPage(1);
+                            }}
+                            className="mt-3 h-8 px-3 rounded-[10px] border border-slate-200 bg-white text-[12px] font-semibold text-brand hover:bg-brand/5 cursor-pointer"
+                          >
+                            Clear filters
+                          </button>
+                        )}
                       </td>
                     </tr>
                   )}
@@ -806,27 +904,61 @@ function ProductsPageContent() {
             </div>
 
             {/* Pagination Controls */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3 py-2 bg-slate-50 border-t border-slate-200 text-[11px] font-semibold text-slate-500">
-              <span>Showing {products.length} of {totalProductsCount} products</span>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 py-2.5 border-t border-slate-200 text-[12px] font-medium text-slate-500">
+              <span>
+                {products.length === 0
+                  ? "No products to show"
+                  : `Showing ${(currentPage - 1) * pageSize + 1}–${(currentPage - 1) * pageSize + products.length} products`}
+              </span>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="flex items-center gap-2">
+                  <span>Rows per page</span>
+                  <select
+                    value={pageSize}
+                    onChange={(e) => { setPageSize(Number(e.target.value)); setCurrentPage(1); }}
+                    className="h-[30px] px-2 bg-white border border-slate-200 rounded-lg text-[12px] font-semibold text-[#1c2238] focus:outline-none focus:ring-2 focus:ring-brand/40 cursor-pointer"
+                  >
+                    <option value={25}>25</option>
+                    <option value={50}>50</option>
+                    <option value={100}>100</option>
+                  </select>
+                </label>
                 <button
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={currentPage <= 1}
-                  className="px-2.5 py-1 bg-white border border-slate-200 rounded-md disabled:opacity-40 flex items-center gap-1 cursor-pointer"
+                  className="h-[30px] px-2.5 bg-white border border-slate-200 rounded-lg text-[#1c2238] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer hover:bg-slate-50"
                 >
-                  <ChevronLeft size={12} /> Previous
+                  <ChevronLeft size={13} /> Previous
                 </button>
-                <span className="font-bold text-slate-800 px-1.5">Page {currentPage}</span>
+                <span className="min-w-[30px] h-[30px] px-2 grid place-items-center rounded-lg bg-brand text-white font-bold">{currentPage}</span>
                 <button
                   onClick={() => setCurrentPage((p) => p + 1)}
                   disabled={products.length < pageSize}
-                  className="px-2.5 py-1 bg-white border border-slate-200 rounded-md disabled:opacity-40 flex items-center gap-1 cursor-pointer"
+                  className="h-[30px] px-2.5 bg-white border border-slate-200 rounded-lg text-[#1c2238] disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1 cursor-pointer hover:bg-slate-50"
                 >
-                  Next <ChevronRight size={12} />
+                  Next <ChevronRight size={13} />
                 </button>
               </div>
             </div>
+          </div>
+        )}
+
+        {/* Selection bar (shown when rows are ticked) */}
+        {selectedRowIds.size > 0 && (
+          <div
+            role="status"
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-3 rounded-2xl border border-slate-200 bg-white pl-4 pr-2 py-2 shadow-xl"
+          >
+            <span className="text-[12.5px] font-semibold text-[#1c2238]">{selectedRowIds.size} Selected</span>
+            <button
+              type="button"
+              onClick={() => setSelectedRowIds(new Set())}
+              aria-label="Clear selection"
+              className="w-7 h-7 grid place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 cursor-pointer"
+            >
+              <X size={15} />
+            </button>
           </div>
         )}
 

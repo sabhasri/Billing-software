@@ -81,26 +81,10 @@ const DEFAULT_STATUS_CONFIG = {
 };
 
 const STATUS_CONFIG: Record<string, { badge: string; dot: string; row: string }> = {
-  "Out of Stock": {
-    badge: "bg-rose-100 text-rose-700 border border-rose-200",
-    dot: "bg-rose-500 animate-pulse",
-    row: "bg-rose-50/40",
-  },
-  Critical: {
-    badge: "bg-red-100 text-red-700 border border-red-200",
-    dot: "bg-red-500 animate-pulse",
-    row: "bg-red-50/20",
-  },
-  "Low Stock": {
-    badge: "bg-amber-100 text-amber-700 border border-amber-200",
-    dot: "bg-amber-400",
-    row: "bg-amber-50/20",
-  },
-  Healthy: {
-    badge: "bg-emerald-100 text-emerald-700 border border-emerald-200",
-    dot: "bg-emerald-500",
-    row: "",
-  },
+  "Out of Stock": { badge: "bg-rose-50 text-rose-700", dot: "bg-rose-500", row: "" },
+  Critical: { badge: "bg-orange-50 text-orange-700", dot: "bg-orange-500", row: "" },
+  "Low Stock": { badge: "bg-amber-50 text-amber-700", dot: "bg-amber-500", row: "" },
+  Healthy: { badge: "bg-emerald-50 text-emerald-700", dot: "bg-emerald-500", row: "" },
 };
 
 // ── Movement type config ───────────────────────────────────────────────────
@@ -363,6 +347,13 @@ interface DBInventoryItem {
 // ─────────────────────────────────────────────────────────────────────────────
 // Main Inventory Page
 // ─────────────────────────────────────────────────────────────────────────────
+const TH = "sticky top-0 z-10 bg-white border-b border-slate-200 py-3 px-3.5 text-left whitespace-nowrap";
+const ACT = "group relative p-1.5 rounded-lg text-slate-500 transition-colors cursor-pointer";
+const TIP = "pointer-events-none absolute -top-8 right-0 z-20 hidden whitespace-nowrap rounded-md bg-[#1c2238] px-2 py-1 text-[11px] font-semibold text-white group-hover:block group-focus-visible:block";
+const HBTN = "h-9 px-3.5 bg-white hover:bg-slate-50 text-[#1c2238] rounded-[10px] text-[12.5px] font-semibold flex items-center gap-2 transition-colors border border-slate-200";
+const FIELD_SEARCH = "w-full h-9 pl-9 pr-3 bg-white border border-slate-200 rounded-[10px] text-[12.5px] text-[#1c2238] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/40 focus:border-brand";
+const FIELD_SELECT = "h-9 px-2.5 bg-white border border-slate-200 rounded-[10px] text-[12.5px] font-semibold text-slate-600 focus:outline-none focus:ring-2 focus:ring-brand/40 cursor-pointer";
+
 export default function InventoryPage() {
   return (
     <PermissionGuard permission="inventory.view">
@@ -573,7 +564,7 @@ function InventoryPageContent() {
       <SidebarLayout>
         <div className="p-8 flex items-center justify-center h-64">
           <div className="flex flex-col items-center gap-3 text-slate-400">
-            <RefreshCw size={28} className="animate-spin text-emerald-500" />
+            <RefreshCw size={28} className="animate-spin text-brand" />
             <p className="text-sm font-semibold">Loading inventory…</p>
           </div>
         </div>
@@ -585,83 +576,70 @@ function InventoryPageContent() {
     <SidebarLayout>
       <div className="bm-page">
         <PageHeader title="Inventory Management" subtitle={<>Inventory overview · Last updated: {lastUpdated}</>}>
-          <a
-              href="/inventory/dashboard"
-              className="px-3.5 py-1.5 bg-violet-600 hover:bg-violet-700 text-white rounded-lg text-[11.5px] font-black flex items-center gap-1.5 transition-all cursor-pointer"
-            >
-              <Activity size={13} />
+          <a href="/inventory/dashboard" className="h-9 px-4 bg-brand hover:bg-brand-hover text-white rounded-[10px] text-[12.5px] font-semibold flex items-center gap-2 shadow-sm shadow-brand/30 transition-colors">
+              <Activity size={14} />
               Analytics Dashboard
-            </a><a
-              href="/inventory/transfers"
-              className="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-600 rounded-lg text-[11.5px] font-bold flex items-center gap-1.5 transition-colors border border-violet-100 cursor-pointer"
-            >
-              <ArrowLeftRight size={13} />
+            </a><a href="/inventory/transfers" className={HBTN}>
+              <ArrowLeftRight size={14} />
               Stock Transfers
-            </a><a
-              href="/inventory/adjustments"
-              className="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-600 rounded-lg text-[11.5px] font-bold flex items-center gap-1.5 transition-colors border border-violet-100 cursor-pointer"
-            >
-              <SlidersHorizontal size={13} />
+            </a><a href="/inventory/adjustments" className={HBTN}>
+              <SlidersHorizontal size={14} />
               Stock Adjustments
-            </a><a
-              href="/inventory/alerts"
-              className="px-3 py-1.5 bg-white hover:bg-slate-50 text-amber-700 rounded-lg text-[11.5px] font-bold flex items-center gap-1.5 transition-colors border border-amber-200 cursor-pointer"
-            >
-              <AlertTriangle size={13} />
+            </a><a href="/inventory/alerts" className={`${HBTN} !text-amber-700`}>
+              <AlertTriangle size={14} />
               Low Stock Alerts
-            </a><a
-              href="/reports/inventory"
-              className="px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-600 rounded-lg text-[11.5px] font-bold flex items-center gap-1.5 transition-colors border border-violet-100 cursor-pointer"
-            >
-              <BarChart3 size={13} />
+            </a><a href="/reports/inventory" className={HBTN}>
+              <BarChart3 size={14} />
               Analytics
             </a><button
               onClick={() => fetchInventory()}
-              className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-50 bg-white transition-colors cursor-pointer"
+              className="h-9 w-9 grid place-items-center rounded-[10px] border border-slate-200 text-slate-500 hover:bg-slate-50 bg-white transition-colors cursor-pointer"
               title="Refresh"
+              aria-label="Refresh"
             >
-              <RefreshCw size={13} />
+              <RefreshCw size={14} />
             </button>
         </PageHeader>
         <div className="bm-page-body">
 
 
-        {/* ── Compact Stat Bar ─────────────────────────────────────────── */}
-        <div className="bm-stats">
-          <span className="font-semibold text-slate-500">
-            <b className="text-[13px] text-slate-900">{getCurrencySymbol()}{stats.totalStockValue.toLocaleString("en-IN")}</b> stock value
-          </span>
-          <span className="w-px h-4 bg-slate-200" />
-          <span className="font-semibold text-slate-500">
-            <b className="text-[13px] text-slate-900">{stats.totalProducts}</b> total products
-          </span>
-          <span className="w-px h-4 bg-slate-200" />
-          <span className="font-semibold text-amber-600">
-            <b className="text-[13px]">{stats.lowStock}</b> low stock
-          </span>
-          <span className="w-px h-4 bg-slate-200" />
-          <span className="font-semibold text-rose-600">
-            <b className="text-[13px]">{stats.outOfStock}</b> out of stock
-          </span>
-          <span className="w-px h-4 bg-slate-200" />
-          <span className="font-semibold text-orange-600">
-            <b className="text-[13px]">{stats.expiringSoon}</b> expiring &lt;90d
-          </span>
+        {/* ── Summary Cards ─────────────────────────────────────────────── */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
+          {[
+            { label: "Stock Value", value: <>{getCurrencySymbol()}{stats.totalStockValue.toLocaleString("en-IN")}</>, hint: "At selling price", tone: "text-emerald-600", icon: <Layers size={15} /> },
+            { label: "Total Products", value: stats.totalProducts, hint: "In inventory", tone: "text-brand", icon: <Boxes size={15} /> },
+            { label: "Low Stock", value: stats.lowStock, hint: "Needs reorder", tone: "text-amber-600", icon: <AlertTriangle size={15} /> },
+            { label: "Out of Stock", value: stats.outOfStock, hint: "No stock left", tone: "text-rose-600", icon: <PackageOpen size={15} /> },
+            { label: "Expiring <90d", value: stats.expiringSoon, hint: "Check dates", tone: "text-orange-600", icon: <Clock size={15} /> },
+          ].map((c) => (
+            <div key={c.label} className="rounded-[14px] border border-slate-200 bg-white p-2 shadow-xs min-w-0">
+              <div className="flex items-center gap-2 px-2 pt-1 pb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                <span className="text-slate-400">{c.icon}</span>
+                {c.label}
+              </div>
+              <div className="rounded-[10px] bg-slate-50 px-3 py-2.5">
+                <div className="text-[23px] leading-tight font-semibold text-[#1c2238] truncate">{c.value}</div>
+                <div className={`mt-2 text-[11px] font-semibold ${c.tone}`}>{c.hint}</div>
+              </div>
+            </div>
+          ))}
         </div>
 
         {/* ── Section Tabs ──────────────────────────────────────────────── */}
-        <div className="flex gap-1 bg-slate-100 rounded-xl p-1 w-fit">
+        <div role="tablist" aria-label="Inventory views" className="flex w-fit rounded-[10px] border border-slate-200 bg-white p-[3px]">
           {(["inventory", "history"] as const).map((s) => (
             <button
               key={s}
+              type="button"
+              role="tab"
+              aria-selected={activeSection === s}
               onClick={() => setActiveSection(s)}
-              className={`px-5 py-2 rounded-lg text-[11.5px] font-bold transition-all capitalize cursor-pointer ${
-                activeSection === s
-                  ? "bg-white text-violet-700 shadow-sm"
-                  : "text-slate-500 hover:text-slate-700"
+              className={`flex items-center gap-2 px-4 py-1.5 rounded-[7px] text-[12.5px] font-semibold transition-colors cursor-pointer ${
+                activeSection === s ? "bg-brand/10 text-brand" : "text-slate-500 hover:text-slate-800"
               }`}
             >
-              {s === "inventory" ? "📦 Inventory Table" : "📋 Movement History"}
+              {s === "inventory" ? <Package size={14} /> : <History size={14} />}
+              {s === "inventory" ? "Inventory Table" : "Movement History"}
             </button>
           ))}
         </div>
@@ -671,7 +649,7 @@ function InventoryPageContent() {
         {/* ═══════════════════════════════════════════════════════════════ */}
         {activeSection === "inventory" && (
           <>
-            <div className="flex gap-1 border-b border-slate-200">
+            <div className="flex flex-wrap gap-0.5 border-b border-slate-200">
               {warehouseTabs.map((wh) => {
                 const count =
                   wh === "All Warehouses"
@@ -681,16 +659,16 @@ function InventoryPageContent() {
                   <button
                     key={wh}
                     onClick={() => setActiveWarehouse(wh)}
-                    className={`flex items-center gap-1.5 px-3.5 py-2 text-[11.5px] font-bold border-b-2 transition-all -mb-px cursor-pointer ${
+                    className={`flex items-center gap-2 px-3.5 py-2 text-[12.5px] font-semibold border-b-2 transition-colors -mb-px cursor-pointer ${
                       activeWarehouse === wh
-                        ? "border-violet-500 text-violet-700"
-                        : "border-transparent text-slate-500 hover:text-slate-700"
+                        ? "border-brand text-brand"
+                        : "border-transparent text-slate-500 hover:text-slate-800"
                     }`}
                   >
-                    <Warehouse size={12} />
+                    <Warehouse size={13} />
                     {wh}
-                    <span className={`ml-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-black ${
-                      activeWarehouse === wh ? "bg-violet-100 text-violet-700" : "bg-slate-100 text-slate-500"
+                    <span className={`px-1.5 rounded-full text-[10.5px] font-bold ${
+                      activeWarehouse === wh ? "bg-brand/10 text-brand" : "bg-slate-100 text-slate-500"
                     }`}>
                       {count}
                     </span>
@@ -702,25 +680,26 @@ function InventoryPageContent() {
             {/* ── Filters Bar ───────────────────────────────────────────── */}
             <div className="flex flex-wrap items-center gap-2">
               {/* Search */}
-              <div className="relative flex-1 min-w-[200px]">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <div className="relative w-full sm:w-[300px]">
+                <Search size={14} className="absolute left-3 top-[11px] text-slate-400" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search product or SKU..."
-                  className="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 rounded-lg text-[11.5px] font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  placeholder="Search product or SKU"
+                  aria-label="Search inventory"
+                  className={FIELD_SEARCH}
                 />
               </div>
 
               {/* Category */}
-              <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} className="py-2 px-2.5 bg-white border border-slate-200 rounded-lg text-[11.5px] font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500 cursor-pointer">
+              <select value={filterCategory} aria-label="Filter by category" onChange={(e) => setFilterCategory(e.target.value)} className={FIELD_SELECT}>
                 <option value="All">All Categories</option>
                 {categoriesList.map((c) => <option key={c}>{c}</option>)}
               </select>
 
               {/* Stock Status */}
-              <select value={filterStockStatus} onChange={(e) => setFilterStockStatus(e.target.value)} className="py-2 px-2.5 bg-white border border-slate-200 rounded-lg text-[11.5px] font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500 cursor-pointer">
+              <select value={filterStockStatus} aria-label="Filter by stock level" onChange={(e) => setFilterStockStatus(e.target.value)} className={FIELD_SELECT}>
                 <option value="All">All Stock Levels</option>
                 <option>Healthy</option>
                 <option>Low Stock</option>
@@ -730,43 +709,51 @@ function InventoryPageContent() {
 
               {/* Expiring Soon toggle */}
               <button
+                type="button"
+                aria-pressed={filterExpiry}
                 onClick={() => setFilterExpiry(!filterExpiry)}
-                className={`py-2 px-2.5 rounded-lg border text-[11.5px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${
+                className={`h-9 px-3 rounded-[10px] border text-[12.5px] font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
                   filterExpiry
-                    ? "bg-orange-500 text-white border-orange-500"
+                    ? "bg-orange-50 text-orange-700 border-orange-300"
                     : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
                 }`}
               >
-                <Clock size={13} />
+                <Clock size={14} />
                 Expiring Soon
               </button>
 
               {/* Result count */}
-              <span className="ml-auto text-[10.5px] text-slate-400 font-bold">
+              <span className="ml-auto text-[12px] text-slate-500 font-semibold">
                 {filteredInventory.length} / {products.length} items
               </span>
             </div>
 
             {/* ── Inventory Table ───────────────────────────────────────── */}
-            <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-[11.5px] border-collapse">
+            <div className={`bg-white border border-slate-200 rounded-[14px] overflow-hidden transition-opacity ${loading && dbInventory.length > 0 ? "opacity-60" : ""}`}>
+              <div className="overflow-auto max-h-[65vh] min-h-[180px]">
+                <table className="w-full text-[12.5px] border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 text-[9px] font-extrabold uppercase text-slate-400 tracking-wider bg-slate-50">
-                      <th className="py-2.5 px-3 text-left">Product</th>
-                      <th className="py-2.5 px-2 text-left">SKU</th>
-                      <th className="py-2.5 px-2 text-left">Warehouse</th>
-                      <th className="py-2.5 px-2 text-right">Current</th>
-                      <th className="py-2.5 px-2 text-right">Reserved</th>
-                      <th className="py-2.5 px-2 text-right">Available</th>
-                      <th className="py-2.5 px-2 text-left">Batch</th>
-                      <th className="py-2.5 px-2 text-left">Expiry</th>
-                      <th className="py-2.5 px-2 text-left">Last Movement</th>
-                      <th className="py-2.5 px-2 text-center">Status</th>
-                      <th className="py-2.5 px-3 text-center">Actions</th>
+                    <tr className="text-[12px] font-semibold text-slate-500">
+                      <th className={TH}>Product</th>
+                      <th className={TH}>Warehouse</th>
+                      <th className={`${TH} !text-right`}>Current</th>
+                      <th className={`${TH} !text-right`}>Reserved</th>
+                      <th className={`${TH} !text-right`}>Available</th>
+                      <th className={TH}>Batch / Expiry</th>
+                      <th className={TH}>Last movement</th>
+                      <th className={TH}>Status</th>
+                      <th className={`${TH} !text-right`}>Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-50">
+                  <tbody className="divide-y divide-slate-100">
+                    {loading && dbInventory.length === 0 && Array.from({ length: 5 }).map((_, i) => (
+                      <tr key={`skeleton-${i}`} aria-busy="true">
+                        <td colSpan={9} className="px-3 py-3">
+                          <div className="h-8 rounded-lg bg-slate-100 animate-pulse" />
+                        </td>
+                      </tr>
+                    ))}
+
                     {filteredInventory.map((p) => {
                       const dbItem = dbInventory.find(d => d.id === p.id);
                       const wh = dbItem?.warehouses[0]?.warehouseName || "Main Store";
@@ -783,106 +770,95 @@ function InventoryPageContent() {
                       const lastMvConfig = lastMv ? getMovementConfig(lastMv.type || lastMv.transactionType || lastMv.movementType) : null;
 
                       return (
-                        <tr key={p.id} className={`hover:bg-slate-50/70 transition-colors ${sc.row}`}>
+                        <tr key={p.id} className={`hover:bg-slate-50/80 transition-colors ${sc.row}`}>
 
-                          {/* Product */}
-                          <td className="py-2 px-3 font-bold text-slate-900">
-                            <div className="flex items-center gap-2">
-                              <div className="w-6 h-6 rounded-md bg-slate-100 flex items-center justify-center flex-shrink-0">
-                                <Package size={12} className="text-slate-400" />
+                          {/* Product and SKU */}
+                          <td className="px-3 py-2.5">
+                            <div className="flex items-center gap-2.5">
+                              <div className="w-[34px] h-[34px] rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0">
+                                <Package size={15} className="text-slate-400" />
                               </div>
-                              <div>
-                                <span className="block leading-tight">{p.name}</span>
-                                <span className="text-[9px] text-slate-400 font-semibold">{p.category} · {p.unit}</span>
+                              <div className="min-w-0">
+                                <div className="font-semibold text-[#1c2238] max-w-[240px] truncate">{p.name}</div>
+                                <div className="text-[11px] text-slate-500"><span className="font-mono">{p.sku}</span> · {p.category} · {p.unit}</div>
                               </div>
                             </div>
                           </td>
 
-                          {/* SKU */}
-                          <td className="py-2 px-2 font-mono text-slate-500 text-[9.5px]">{p.sku}</td>
-
                           {/* Warehouse */}
-                          <td className="py-2 px-2">
-                            <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-slate-600">
-                              <Building2 size={10} className="text-slate-400" />
+                          <td className="px-3 py-2.5">
+                            <span className="inline-flex items-center gap-1.5 text-slate-600 whitespace-nowrap">
+                              <Building2 size={12} className="text-slate-400" />
                               {wh}
                             </span>
                           </td>
 
                           {/* Current Stock */}
-                          <td className="py-2 px-2 text-right font-extrabold text-slate-900">{stock}</td>
+                          <td className="px-3 py-2.5 text-right font-semibold text-[#1c2238] tabular-nums">{stock}</td>
 
                           {/* Reserved */}
-                          <td className="py-2 px-2 text-right text-slate-400 font-semibold">{reserved}</td>
+                          <td className="px-3 py-2.5 text-right text-slate-400 tabular-nums">{reserved}</td>
 
                           {/* Available */}
-                          <td className="py-2 px-2 text-right">
-                            <span className={`font-extrabold ${available > 0 ? "text-emerald-700" : "text-rose-600"}`}>{available}</span>
+                          <td className="px-3 py-2.5 text-right">
+                            <span className={`font-semibold tabular-nums ${available > 0 ? "text-emerald-700" : "text-rose-600"}`}>{available}</span>
                           </td>
 
-                          {/* Batch */}
-                          <td className="py-2 px-2 font-mono text-slate-500 text-[9.5px]">{p.batchNo}</td>
-
-                          {/* Expiry */}
-                          <td className="py-2 px-2">
+                          {/* Batch and Expiry */}
+                          <td className="px-3 py-2.5">
+                            <div className="font-mono text-[11.5px] text-slate-600">{p.batchNo}</div>
                             {p.expiryDate === "N/A" ? (
-                              <span className="text-slate-300 text-[10.5px]">N/A</span>
+                              <div className="text-[11px] text-slate-400">N/A</div>
                             ) : (
-                              <div className="flex items-center gap-1">
-                                {expiring && <AlertTriangle size={9} className="text-orange-500 flex-shrink-0" />}
-                                <span className={`text-[10.5px] font-semibold ${expiring ? "text-orange-600" : "text-slate-500"}`}>
-                                  {p.expiryDate}
-                                </span>
-                                {days !== null && days <= 90 && (
-                                  <span className="text-[9px] text-orange-400 font-bold">({days}d)</span>
-                                )}
+                              <div className={`flex items-center gap-1 text-[11px] ${expiring ? "text-orange-600 font-semibold" : "text-slate-500"}`}>
+                                {expiring && <AlertTriangle size={10} className="shrink-0" />}
+                                <span>{p.expiryDate}</span>
+                                {days !== null && days <= 90 && <span>({days}d)</span>}
                               </div>
                             )}
                           </td>
 
                           {/* Last Movement */}
-                          <td className="py-2 px-2">
+                          <td className="px-3 py-2.5">
                             {lastMv && lastMvConfig ? (
                               <div>
-                                <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold ${lastMvConfig.color}`}>
+                                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold whitespace-nowrap ${lastMvConfig.color}`}>
                                   {lastMvConfig.icon}{lastMvConfig.label}
                                 </span>
-                                <p className="text-[9px] text-slate-400 mt-0.5">{lastMv.date.split(" ")[0]}</p>
+                                <p className="text-[11px] text-slate-400 mt-0.5">{lastMv.date.split(/[ T]/)[0]}</p>
                               </div>
                             ) : (
-                              <span className="text-slate-300 text-[10.5px]">—</span>
+                              <span className="text-slate-300">—</span>
                             )}
                           </td>
 
                           {/* Status Badge */}
-                          <td className="py-2 px-2 text-center">
-                            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9.5px] font-bold ${sc.badge}`}>
+                          <td className="px-3 py-2.5">
+                            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-[11.5px] font-semibold whitespace-nowrap ${sc.badge}`}>
                               <span className={`w-1.5 h-1.5 rounded-full ${sc.dot}`} />
                               {status}
                             </span>
                           </td>
 
                           {/* Action Buttons */}
-                          <td className="py-2 px-3 text-center">
+                          <td className="px-3 py-2.5 text-right">
                             {(() => {
                               const prod = products.find(pr => pr.id === p.id) || products[0];
+                              const actions = [
+                                { type: "stockIn" as const, label: "Stock In", icon: <ArrowDownToLine size={14} />, hover: "hover:bg-emerald-50 hover:text-emerald-700" },
+                                { type: "stockOut" as const, label: "Stock Out", icon: <ArrowUpFromLine size={14} />, hover: "hover:bg-rose-50 hover:text-rose-600" },
+                                { type: "transfer" as const, label: "Transfer", icon: <ArrowLeftRight size={14} />, hover: "hover:bg-violet-50 hover:text-violet-700" },
+                                { type: "adjust" as const, label: "Adjust", icon: <SlidersHorizontal size={14} />, hover: "hover:bg-amber-50 hover:text-amber-700" },
+                                { type: "history" as const, label: "History", icon: <History size={14} />, hover: "hover:bg-slate-100 hover:text-slate-800" },
+                              ];
                               return (
                                 <div className="inline-flex gap-0.5">
-                                  <button onClick={() => prod && openModal("stockIn", prod)} title="Stock In" className="p-1 rounded-md hover:bg-emerald-50 text-slate-400 hover:text-emerald-700 transition-colors">
-                                    <ArrowDownToLine size={12} />
-                                  </button>
-                                  <button onClick={() => prod && openModal("stockOut", prod)} title="Stock Out" className="p-1 rounded-md hover:bg-rose-50 text-slate-400 hover:text-rose-600 transition-colors">
-                                    <ArrowUpFromLine size={12} />
-                                  </button>
-                                  <button onClick={() => prod && openModal("transfer", prod)} title="Transfer" className="p-1 rounded-md hover:bg-violet-50 text-slate-400 hover:text-violet-600 transition-colors">
-                                    <ArrowLeftRight size={12} />
-                                  </button>
-                                  <button onClick={() => prod && openModal("adjust", prod)} title="Adjust" className="p-1 rounded-md hover:bg-amber-50 text-slate-400 hover:text-amber-600 transition-colors">
-                                    <SlidersHorizontal size={12} />
-                                  </button>
-                                  <button onClick={() => prod && openModal("history", prod)} title="History" className="p-1 rounded-md hover:bg-slate-100 text-slate-400 hover:text-slate-700 transition-colors">
-                                    <History size={12} />
-                                  </button>
+                                  {actions.map((a) => (
+                                    <button key={a.type} onClick={() => prod && openModal(a.type, prod)} aria-label={a.label} className={`${ACT} ${a.hover}`}>
+                                      {a.icon}
+                                      <span className={TIP}>{a.label}</span>
+                                    </button>
+                                  ))}
                                 </div>
                               );
                             })()}
@@ -891,13 +867,11 @@ function InventoryPageContent() {
                       );
                     })}
 
-                    {filteredInventory.length === 0 && (
+                    {!loading && filteredInventory.length === 0 && (
                       <tr>
-                        <td colSpan={11} className="py-16 text-center">
-                          <div className="flex flex-col items-center gap-2">
-                            <PackageOpen size={28} className="text-slate-300" />
-                            <p className="text-slate-400 text-xs font-semibold">No inventory items match your filters.</p>
-                          </div>
+                        <td colSpan={9} className="py-14 text-center">
+                          <PackageOpen size={36} className="mx-auto mb-2 text-slate-300" />
+                          <p className="text-[13px] font-semibold text-slate-700">No inventory items match your filters.</p>
                         </td>
                       </tr>
                     )}
@@ -906,14 +880,14 @@ function InventoryPageContent() {
               </div>
 
               {/* Table footer */}
-              <div className="px-3 py-2 border-t border-slate-100 bg-slate-50/60 flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[10.5px] text-slate-400 font-semibold">
-                  Showing <span className="text-slate-700 font-bold">{filteredInventory.length}</span> of {products.length} items
+              <div className="px-4 py-2.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[12px] font-medium text-slate-500">
+                <p>
+                  Showing {filteredInventory.length} of {products.length} items
                 </p>
-                <div className="flex items-center gap-3 text-[10.5px] font-semibold">
+                <div className="flex flex-wrap items-center gap-3">
                   <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-rose-500" />Out of Stock</span>
-                  <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-red-500" />Critical</span>
-                  <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-amber-400" />Low Stock</span>
+                  <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-orange-500" />Critical</span>
+                  <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-amber-500" />Low Stock</span>
                   <span className="flex items-center gap-1.5"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />Healthy</span>
                 </div>
               </div>
@@ -928,114 +902,113 @@ function InventoryPageContent() {
           <div className="space-y-3">
             {/* Filters */}
             <div className="flex flex-wrap items-center gap-2">
-              <div className="relative flex-1 min-w-[200px]">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <div className="relative w-full sm:w-[300px]">
+                <Search size={14} className="absolute left-3 top-[11px] text-slate-400" />
                 <input
                   type="text"
                   value={mvSearchQuery}
                   onChange={(e) => setMvSearchQuery(e.target.value)}
-                  placeholder="Search product or SKU..."
-                  className="w-full pl-8 pr-3 py-2 bg-white border border-slate-200 rounded-lg text-[11.5px] font-semibold focus:outline-none focus:ring-2 focus:ring-violet-500"
+                  placeholder="Search product or SKU"
+                  aria-label="Search movements"
+                  className={FIELD_SEARCH}
                 />
               </div>
 
-              <select value={mvTypeFilter} onChange={(e) => setMvTypeFilter(e.target.value)} className="py-2 px-2.5 bg-white border border-slate-200 rounded-lg text-[11.5px] font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-500 cursor-pointer">
+              <select value={mvTypeFilter} aria-label="Filter by movement type" onChange={(e) => setMvTypeFilter(e.target.value)} className={FIELD_SELECT}>
                 <option value="All">All Types</option>
                 {Object.keys(MOVEMENT_CONFIG).map((t) => <option key={t}>{t}</option>)}
               </select>
 
-              <span className="ml-auto text-[10.5px] text-slate-400 font-bold">{filteredMovements.length} records</span>
+              <span className="ml-auto text-[12px] text-slate-500 font-semibold">{filteredMovements.length} records</span>
             </div>
 
             {/* History Table */}
-            <div className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
-              <div className="overflow-x-auto">
-                <table className="w-full text-[11.5px] border-collapse">
+            <div className="bg-white border border-slate-200 rounded-[14px] overflow-hidden">
+              <div className="overflow-auto max-h-[65vh] min-h-[180px]">
+                <table className="w-full text-[12.5px] border-collapse">
                   <thead>
-                    <tr className="border-b border-slate-200 text-[9px] font-extrabold uppercase text-slate-400 tracking-wider bg-slate-50">
-                      <th className="py-2.5 px-3 text-left">Date & Time</th>
-                      <th className="py-2.5 px-2 text-left">Product</th>
-                      <th className="py-2.5 px-2 text-left">SKU</th>
-                      <th className="py-2.5 px-2 text-center">Movement Type</th>
-                      <th className="py-2.5 px-2 text-right">Quantity</th>
-                      <th className="py-2.5 px-2 text-left">Source</th>
-                      <th className="py-2.5 px-2 text-left">Destination</th>
-                      <th className="py-2.5 px-2 text-left">Performed By</th>
-                      <th className="py-2.5 px-3 text-left">Note</th>
+                    <tr className="text-[12px] font-semibold text-slate-500">
+                      <th className={TH}>Date &amp; Time</th>
+                      <th className={TH}>Product</th>
+                      <th className={TH}>SKU</th>
+                      <th className={TH}>Movement Type</th>
+                      <th className={`${TH} !text-right`}>Quantity</th>
+                      <th className={TH}>Source</th>
+                      <th className={TH}>Destination</th>
+                      <th className={TH}>Performed By</th>
+                      <th className={TH}>Note</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-50">
+                  <tbody className="divide-y divide-slate-100">
                     {filteredMovements.map((m: any) => {
                       const movType = m.type || m.transactionType || m.movementType;
                       const mc = getMovementConfig(movType);
                       const isPositive = m.quantity > 0;
                       return (
-                        <tr key={m.id} className="hover:bg-slate-50/70 transition-colors">
+                        <tr key={m.id} className="hover:bg-slate-50/80 transition-colors">
 
                           {/* Date */}
-                          <td className="py-2 px-3 text-slate-500 font-mono text-[9.5px]">
+                          <td className="px-3 py-2.5 text-slate-500 font-mono text-[11px]">
                             <div className="flex items-center gap-1.5">
-                              <Calendar size={9} className="text-slate-300 flex-shrink-0" />
+                              <Calendar size={11} className="text-slate-300 shrink-0" />
                               {m.date}
                             </div>
                           </td>
 
                           {/* Product */}
-                          <td className="py-2 px-2 font-bold text-slate-900">{m.productName}</td>
+                          <td className="px-3 py-2.5 font-semibold text-[#1c2238]">{m.productName}</td>
 
                           {/* SKU */}
-                          <td className="py-2 px-2 font-mono text-slate-400 text-[9.5px]">{m.sku}</td>
+                          <td className="px-3 py-2.5 font-mono text-slate-500 text-[11px]">{m.sku}</td>
 
                           {/* Type Badge */}
-                          <td className="py-2 px-2 text-center">
-                            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[9.5px] font-bold ${mc.color}`}>
+                          <td className="px-3 py-2.5">
+                            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-semibold whitespace-nowrap ${mc.color}`}>
                               {mc.icon}{mc.label}
                             </span>
                           </td>
 
                           {/* Quantity */}
-                          <td className="py-2 px-2 text-right">
-                            <span className={`font-extrabold text-[12.5px] ${isPositive ? "text-emerald-600" : "text-rose-600"}`}>
+                          <td className="px-3 py-2.5 text-right">
+                            <span className={`font-semibold tabular-nums ${isPositive ? "text-emerald-600" : "text-rose-600"}`}>
                               {isPositive ? "+" : ""}{m.quantity}
                             </span>
                           </td>
 
                           {/* Source */}
-                          <td className="py-2 px-2 text-slate-600 font-semibold">
-                            <span className="flex items-center gap-1">
-                              <Building2 size={9} className="text-slate-300" />
+                          <td className="px-3 py-2.5 text-slate-600">
+                            <span className="flex items-center gap-1.5">
+                              <Building2 size={11} className="text-slate-300" />
                               {m.sourceWarehouse}
                             </span>
                           </td>
 
                           {/* Destination */}
-                          <td className="py-2 px-2 text-slate-600 font-semibold">
-                            <span className="flex items-center gap-1">
-                              <Building2 size={9} className="text-slate-300" />
+                          <td className="px-3 py-2.5 text-slate-600">
+                            <span className="flex items-center gap-1.5">
+                              <Building2 size={11} className="text-slate-300" />
                               {m.destWarehouse}
                             </span>
                           </td>
 
                           {/* User */}
-                          <td className="py-2 px-2">
-                            <span className="inline-flex items-center gap-1.5 bg-slate-100 px-2 py-0.5 rounded-full text-[9.5px] font-bold text-slate-600">
+                          <td className="px-3 py-2.5">
+                            <span className="inline-flex items-center bg-slate-100 px-2 py-0.5 rounded-md text-[11px] font-semibold text-slate-600">
                               {m.user}
                             </span>
                           </td>
 
                           {/* Note */}
-                          <td className="py-2 px-3 text-slate-500 max-w-48 truncate">{m.note}</td>
+                          <td className="px-3 py-2.5 text-slate-500 max-w-48 truncate" title={m.note}>{m.note}</td>
                         </tr>
                       );
                     })}
 
                     {filteredMovements.length === 0 && (
                       <tr>
-                        <td colSpan={9} className="py-16 text-center">
-                          <div className="flex flex-col items-center gap-2">
-                            <History size={28} className="text-slate-300" />
-                            <p className="text-slate-400 text-xs font-semibold">No movement records found.</p>
-                          </div>
+                        <td colSpan={9} className="py-14 text-center">
+                          <History size={36} className="mx-auto mb-2 text-slate-300" />
+                          <p className="text-[13px] font-semibold text-slate-700">No movement records found.</p>
                         </td>
                       </tr>
                     )}
@@ -1043,13 +1016,13 @@ function InventoryPageContent() {
                 </table>
               </div>
 
-              <div className="px-3 py-2 border-t border-slate-100 bg-slate-50/60 flex flex-wrap items-center justify-between gap-2">
-                <p className="text-[10.5px] text-slate-400 font-semibold">
-                  <span className="text-slate-700 font-bold">{filteredMovements.length}</span> movement records
+              <div className="px-4 py-2.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[12px] text-slate-500 font-medium">
+                  {filteredMovements.length} movement records
                 </p>
-                <div className="flex items-center gap-2 text-[10px] font-semibold flex-wrap">
+                <div className="flex items-center gap-2 text-[10.5px] font-semibold flex-wrap">
                   {Array.from(new Map(Object.values(MOVEMENT_CONFIG).map((cfg) => [cfg.label, cfg])).values()).map((cfg) => (
-                    <span key={cfg.label} className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full ${cfg.color}`}>
+                    <span key={cfg.label} className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md ${cfg.color}`}>
                       {cfg.icon}{cfg.label}
                     </span>
                   ))}
