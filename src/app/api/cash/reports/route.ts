@@ -1,0 +1,66 @@
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/currentUser";
+import { requirePermission } from "@/lib/permissions";
+
+export async function GET(req: NextRequest) {
+  try {
+    const denied = await requirePermission("cash.export");
+    if (denied) return denied;
+
+    const user = await getCurrentUser();
+    const store = user?.store || (await prisma.store.findFirst());
+    if (!store) return NextResponse.json({ error: "Store not configured" }, { status: 404 });
+
+    const { searchParams } = new URL(req.url);
+    const reportType = searchParams.get("type") || "cashbook";
+    const format = searchParams.get("format") || "json";
+
+    const transactions = await prisma.cashTransaction.findMany({
+      where: { storeId: store.id },
+      include: { user: { select: { name: true } } },
+      orderBy: { createdAt: "desc" },
+    });
+
+    const reportData = transactions.map((t) => ({
+      TransactionNumber: t.transactionNumber,
+      AccountType: t.accountType,
+      TransactionType: t.transactionType,
+      Amount: Number(t.amount),
+      Description: t.description || "—",
+      PerformedBy: t.user.name,
+      Date: t.createdAt.toISOString().split("T")[0],
+    }));
+
+    if (format === "json") {
+      return NextResponse.json({
+        reportType,
+        generatedAt: new Date().toISOString(),
+        totalCount: reportData.length,
+        data: reportData,
+      });
+    }
+
+    const headers = ["TransactionNumber", "AccountType", "TransactionType", "Amount", "Description", "PerformedBy", "Date"];
+    const csvRows = [headers.join(",")];
+    for (const row of reportData) {
+      const values = headers.map((h) => {
+        const val = (row as any)[h];
+        const str = val !== undefined && val !== null ? String(val) : "";
+        return `"${str.replace(/"/g, '""')}"`;
+      });
+      csvRows.push(values.join(","));
+    }
+
+    return new NextResponse(csvRows.join("\n"), {
+      status: 200,
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": `attachment; filename=BillMaster_Cash_Book_${new Date().toISOString().split("T")[0]}.csv`,
+      },
+    });
+  } catch (error: any) {
+    console.error("GET /api/cash/reports error:", error);
+    return NextResponse.json({ error: "Failed to generate cash report" }, { status: 500 });
+  }
+}

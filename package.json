@@ -1,0 +1,49 @@
+{
+  "name": "temp-app",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "local-cert": "node scripts/make-local-cert.js",
+    "https-door": "node scripts/https-door.js",
+    "ocr-files": "node scripts/copy-ocr-files.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "@tesseract.js-data/eng": "1.0.0",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/nodemailer": "^8.0.1",
+    "barcode-detector": "3.2.4",
+    "bcryptjs": "^3.0.3",
+    "html-to-image": "^1.11.13",
+    "jose": "^6.2.4",
+    "jspdf": "^4.2.1",
+    "lucide-react": "^1.21.0",
+    "next": "16.2.9",
+    "nodemailer": "^9.0.3",
+    "prisma": "^5.22.0",
+    "qrcode": "1.5.4",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "tesseract.js": "7.0.0",
+    "zod": "^4.4.3",
+    "zxing-wasm": "3.1.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/qrcode": "1.5.6",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.2.9",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  }
+}

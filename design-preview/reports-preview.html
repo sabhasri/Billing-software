@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BillMaster Reports Preview</title>
+<style>
+:root{--brand:#5636E8;--violet:#8B5CF6;--lav:#F3F0FF;--page:#F7F7FC;--text:#17152D;--muted:#6E6E85;--line:#ECEBF5;--ok:#0E8A62;--warn:#B76E0B;--bad:#D6385A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);background:var(--page);overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+svg.i{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{display:flex;height:100vh}
+/* sidebar and top bar: normal size, as in the app */
+aside{width:216px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;flex:none}
+.brand{height:62px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line);flex:none}
+.logo{width:34px;height:34px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center}
+.brand b{display:block;font-size:14px}.brand span{display:block;font-size:11px;color:var(--muted)}
+.find{margin:10px 12px 6px;display:flex;gap:8px;align-items:center;background:#FAFAFD;border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--muted);font-size:12px}
+kbd{margin-left:auto;font:600 9.5px system-ui;color:var(--brand);background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+nav{flex:1;min-height:0;overflow-y:auto;padding:2px 10px}
+nav div{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:8px;font-size:12.5px;font-weight:500;color:#3F3D5C}
+nav div.on{background:var(--lav);color:var(--brand);font-weight:700}
+nav p{border-top:1px solid var(--line);margin:8px 0 3px;padding:7px 10px 0;font-size:10px;font-weight:700;color:var(--muted)}
+.me{display:flex;gap:9px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);flex:none}
+.av{width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:11px;flex:none}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+header{height:62px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 18px;flex:none}
+.search{display:flex;align-items:center;gap:9px;background:#F8F7FE;border-radius:9px;padding:8px 12px;width:360px;max-width:45%;color:var(--muted)}
+.hr{display:flex;align-items:center;gap:16px;font-weight:700}
+
+/* report content: compact, like the dashboard */
+.content{flex:1;overflow-y:auto;padding:8px 10px 18px;font-size:10.5px}
+.card{background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:0 3px 11px rgba(70,45,160,.07);min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.title{display:flex;align-items:center;gap:9px}
+.ico{width:32px;height:32px;border-radius:9px;background:var(--lav);color:var(--brand);display:grid;place-items:center;flex:none}
+.title h1{font-size:16px;line-height:1.2}.title p{color:var(--muted);font-size:10px}
+.tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.btn{height:28px;display:inline-flex;align-items:center;gap:5px;padding:0 9px;border-radius:7px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:10.5px}
+.btn:hover{background:var(--lav)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn svg.i{width:13px;height:13px;color:var(--brand)}.btn.primary svg.i{color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.kpi{display:flex;align-items:center;gap:9px;padding:10px 11px;height:62px;background:linear-gradient(180deg,#fff 55%,#F6F3FF)}
+.kpi small{display:block;color:var(--muted);font-weight:600;font-size:10px}
+.kpi b{display:block;font-size:17px;line-height:1.2}.kpi b.none{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:8px 0}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1 0 auto;height:31px;padding:0 10px;border-radius:9px;background:#fff;border:1px solid var(--line);font-weight:700;font-size:10.5px;white-space:nowrap}
+.tabs button svg.i{width:13.5px;height:13.5px;color:var(--brand)}
+.tabs button.on{background:var(--brand);border-color:var(--brand);color:#fff}.tabs button.on svg.i{color:#fff}
+.strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:8px 4px}
+.strip div{display:flex;align-items:center;gap:8px;padding:0 8px;border-right:1px solid var(--line);min-width:0}
+.strip div:last-child{border:0}
+.strip b{display:block;font-size:13.5px;white-space:nowrap}.strip span{color:var(--muted);font-size:10px;white-space:nowrap}
+.row{display:grid;gap:8px;margin-top:8px;grid-template-columns:var(--c,1fr)}
+.panel{display:flex;flex-direction:column;padding:9px 11px;min-height:0}
+.tall{height:202px}.mid{height:172px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.head h2{display:flex;align-items:center;gap:7px;font-size:11px;white-space:nowrap}
+.head h2 svg.i{width:15px;height:15px;color:var(--brand)}
+.sub{color:var(--muted);font-size:10px;margin:-3px 0 4px}
+.chip{font-size:10px;font-weight:700;border-radius:6px;padding:2px 7px;background:var(--lav);color:var(--brand);white-space:nowrap}
+.chip.bad{background:#FDE8ED;color:var(--bad)}.chip.warn{background:#FEF2DC;color:var(--warn)}.chip.ok{background:#E5F7EF;color:var(--ok)}
+.chart{flex:1;min-height:0;position:relative}.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.tip{position:absolute;display:none;transform:translate(-50%,-130%);background:var(--brand);color:#fff;font-weight:700;font-size:10px;border-radius:6px;padding:3px 7px;white-space:nowrap;pointer-events:none}
+.scroll{flex:1;min-height:0;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:10px}
+th{position:sticky;top:0;background:#F7F6FC;color:var(--muted);text-align:left;padding:5px 7px;white-space:nowrap}
+td{padding:0 7px;height:24px;border-bottom:1px solid var(--line);white-space:nowrap;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+tr:last-child td{border-bottom:0}
+.r{text-align:right}
+.empty{padding:22px 8px;text-align:center;color:var(--muted)}
+.donut{flex:1;display:flex;align-items:center;justify-content:center;gap:14px;min-height:0}
+.ring{position:relative;width:118px;height:118px;flex:none}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-weight:800;font-size:11px}.ring span{display:block;font-weight:500;color:var(--muted);font-size:10px}
+.legend{font-size:10px;min-width:0}.legend p{display:flex;align-items:center;gap:6px;padding:4px 0;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.list p{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.list p:last-child{border:0}.list small{display:block;color:var(--muted);font-size:10px}
+.note{margin-top:5px;background:var(--lav);border-radius:8px;padding:5px 8px;color:#3F3D5C;font-size:10px}
+.cards{display:grid;gap:8px;grid-template-columns:repeat(var(--n,4),minmax(0,1fr))}
+.st{padding:5px 0;display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line)}
+.st.total{font-weight:800}.st.final{border:0;background:var(--brand);color:#fff;border-radius:8px;padding:7px 9px;margin-top:6px;font-weight:800}
+.filters{display:flex;gap:6px;flex-wrap:wrap;padding:7px 9px;align-items:center}
+.filters button{border:1px solid var(--line);border-radius:7px;padding:3px 10px;font-weight:700;font-size:10px}.filters button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.filters input{margin-left:auto;border:1px solid var(--line);background:#FAFAFD;border-radius:7px;padding:4px 9px;width:180px;font-size:10px}
+.bar{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);background:#17152D;color:#fff;border-radius:99px;padding:5px 8px 5px 14px;display:flex;gap:10px;align-items:center;font-size:11.5px;white-space:nowrap;z-index:9;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.bar button{color:#C9BFFF;font-weight:700}
+.toast{position:fixed;right:16px;top:72px;background:#17152D;color:#fff;border-radius:9px;padding:9px 13px;font-size:12px;display:none;z-index:10}
+.modal{position:fixed;inset:0;background:rgba(23,21,45,.45);display:none;place-items:center;z-index:8}
+.modal .card{width:360px;padding:14px 16px;font-size:11px}
+.modal label{display:block;font-weight:700;color:var(--muted);font-size:10px;margin-top:8px}
+.modal input,.modal select{width:100%;border:1px solid var(--line);border-radius:7px;padding:5px 8px;background:#FAFAFD;margin-top:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:1243px){.kpi{padding:8px}.kpi .ico{width:26px;height:26px}.strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 0}.strip div:nth-child(3){border:0}}
+@media(max-width:1000px){.row{grid-template-columns:1fr}.kpis,.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<svg style="display:none">
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></symbol>
+<symbol id="i-bill" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11L21 7H6M9 20a1 1 0 100-2 1 1 0 000 2zM17 20a1 1 0 100-2 1 1 0 000 2z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 010 7M18 15c2.5.5 4 2.5 4 6"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 9h4l3 4v3h-7M7 19a1.8 1.8 0 100-3.6A1.8 1.8 0 007 19zM17 19a1.8 1.8 0 100-3.6 1.8 1.8 0 000 3.6z"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 21h18M5 21V12h3v9M11 21V4h3v17M17 21V9h3v12"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h14v16H7a2 2 0 01-2-2zM5 17h14M9 8h6"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 15a3 3 0 100-6 3 3 0 000 6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-5-5"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V10a6 6 0 0112 0v6l2 2H4zM10 21h4"/></symbol>
+<symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1116 0M12 14l4-5"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9M15 6h6v6"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+<symbol id="i-wallet" viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 012 2v10H3zM3 7l12-3v3M16 13h2"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 10h18M7 15h4"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="i-award" viewBox="0 0 24 24"><path d="M12 15a6 6 0 100-12 6 6 0 000 12zM8.5 14L7 22l5-3 5 3-1.5-8"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2zM12 10v5M12 18h.01"/></symbol>
+<symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h15l-4-4M20 16H5l4 4"/></symbol>
+</svg>
+
+<div class="app">
+  <aside>
+    <div class="brand"><div class="logo"><svg class="i"><use href="#i-bill"/></svg></div><div><b>M2P NEXUS</b><span>Services</span></div></div>
+    <div class="find"><svg class="i"><use href="#i-search"/></svg>Find menu...<kbd>Ctrl+F</kbd></div>
+    <nav id="menu"></nav>
+    <div class="me"><div class="av">AU</div><div><b style="font-size:12px;display:block">Admin User</b><span style="font-size:10.5px;color:var(--muted)">Admin</span></div></div>
+  </aside>
+  <div class="main">
+    <header>
+      <div class="search"><svg class="i"><use href="#i-search"/></svg>Search anything...<kbd>Ctrl+K</kbd></div>
+      <div class="hr"><svg class="i"><use href="#i-bell"/></svg><span class="av">AU</span><span>Admin User</span></div>
+    </header>
+    <div class="content">
+      <div class="top">
+        <div class="title"><span class="ico"><svg class="i"><use href="#i-chart"/></svg></span><div><h1>Reports &amp; Analytics</h1><p>M2P NEXUS (Services) · GST: 07AAAAA1111A1Z1</p></div></div>
+        <div class="tools">
+          <select class="btn" data-toast="The app will reload the figures for these dates"><option>This Month</option><option>Today</option><option>This Week</option><option>This Quarter</option><option>This Year</option><option>Custom</option></select>
+          <input class="btn" type="date" value="2026-11-01" aria-label="Start date"><span style="color:var(--muted)">to</span><input class="btn" type="date" value="2026-11-30" aria-label="End date">
+          <button class="btn" id="sched"><svg class="i"><use href="#i-clock"/></svg>Schedule</button>
+          <button class="btn" data-toast="PDF opens the print window, as today"><svg class="i"><use href="#i-down"/></svg>PDF</button>
+          <button class="btn" data-toast="Downloads the Excel file, as today"><svg class="i"><use href="#i-down"/></svg>Excel</button>
+          <button class="btn" data-toast="Downloads the CSV file, as today"><svg class="i"><use href="#i-down"/></svg>CSV</button>
+          <button class="btn primary" data-toast="Opens the Purchase Reports Suite"><svg class="i"><use href="#i-plus"/></svg>Purchase Reports Suite</button>
+        </div>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="tabs" id="tabs"></div>
+      <div id="view"></div>
+      <div style="height:34px"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal"><div class="card">
+  <div class="head"><h2><svg class="i"><use href="#i-clock"/></svg>Configure Scheduled Report</h2><button id="close" aria-label="Close">✕</button></div>
+  <div class="note" style="margin:0">Saved on this computer. Emails are not sent yet.</div>
+  <label>Schedule name<input placeholder="e.g. Weekly Sales Audit"></label>
+  <div class="two"><label>Report<select><option>Executive Summary</option><option>Sales Analytics</option></select></label><label>Frequency<select><option>Daily</option><option>Weekly</option><option>Monthly</option></select></label></div>
+  <div class="two"><label>Format<select><option>PDF</option><option>Excel</option><option>CSV</option></select></label><label>Time<input type="time" value="08:00"></label></div>
+  <label>Email address<input type="email" placeholder="manager@example.com"></label>
+  <button class="btn primary" style="width:100%;justify-content:center;margin-top:12px" data-toast="Saved schedules appear in the Executive tab">Save Schedule</button>
+</div></div>
+<div class="bar" id="bar">Preview with your figures of 30 Nov. Your report design is not changed yet. <button id="hide">Hide</button></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const ic = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
+const inr = (n, d = 0) => '₹ ' + Number(n).toLocaleString('en-IN', {minimumFractionDigits:d, maximumFractionDigits:d});
+const short = n => n >= 1e5 ? (n/1e5).toFixed(1)+'L' : n >= 1e3 ? Math.round(n/1e3)+'K' : Math.round(n);
+
+const menu = [['Dashboard','home'],['POS Billing','bill'],['Products','box'],['Categories','grid'],['Inventory','layers'],['Warehouses','home'],['Purchases','truck'],['Suppliers','users'],['Customers','users'],['Sales Returns','list'],['Employees','users'],['Reports & Analytics','chart'],['Accounting','book'],null,['Login Activity','clock'],['Audit Logs','book'],['Roles & Permissions','shield'],['Settings','gear']];
+$('menu').innerHTML = menu.map(m => m ? `<div class="${m[0].startsWith('Reports') ? 'on' : ''}">${ic(m[1])}${m[0]}</div>` : '<p>OTHERS</p>').join('');
+
+$('kpis').innerHTML = [['Health Score','62','gauge'],['Revenue Growth',null,'up'],['Margin Growth',null,'layers'],['Stock Health','67%','box'],['Credit Safety','20%','shield']]
+  .map(k => `<div class="card kpi"><span class="ico">${ic(k[2])}</span><span><small>${k[0]}</small>${k[1] ? `<b>${k[1]}</b>` : '<b class="none">No earlier sales</b>'}</span></div>`).join('');
+
+const days = [['24 Nov',0,0,0],['25 Nov',0,0,0],['26 Nov',0,0,0],['27 Nov',0,0,0],['28 Nov',0,0,0],['29 Nov',375240,3,0],['30 Nov',114460,2,0]];
+const months = [['Dec',0,0],['Jan',0,0],['Feb',0,0],['Mar',0,0],['Apr',0,0],['May',0,0],['Jun',0,0],['Jul',1652,100595],['Aug',5033674,5840965],['Sep',197060,1416000],['Oct',0,0],['Nov',489700,0]];
+
+const table = (head, rows, right = []) => `<div class="scroll"><table><thead><tr>${head.map((h,i) => `<th class="${right.includes(i)?'r':''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.length ? rows.map(r => `<tr>${r.map((c,i) => `<td class="${right.includes(i)?'r':''}">${c}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${head.length}" class="empty">Nothing to show for these dates.</td></tr>`}</tbody></table></div>`;
+const panel = (title, icon, body, cls = 'mid', extra = '', sub = '') => `<section class="card panel ${cls}"><div class="head"><h2>${ic(icon)}${title}</h2>${extra}</div>${sub ? `<p class="sub">${sub}</p>` : ''}${body}</section>`;
+const row = (cols, ...items) => `<div class="row" style="--c:${cols}">${items.join('')}</div>`;
+const stat = list => `<div class="cards" style="--n:${list.length}">${list.map(s => `<div class="card kpi"><span class="ico">${ic(s[3]||'chart')}</span><span style="min-width:0"><small>${s[0]}</small><b style="font-size:14px;${s[4]||''}">${s[1]}</b><small>${s[2]||''}</small></span></div>`).join('')}</div>`;
+
+const charts = [];
+const chartBox = (type, data, opts = {}) => { const id = 'c' + charts.length; charts.push({id, type, data, opts}); return `<div class="chart" id="${id}"></div>`; };
+function curve(p){ return p.reduce((d,[x,y],i) => { if(!i) return `M${x},${y}`; const [px,py] = p[i-1], m = (px+x)/2; return `${d}C${m},${py} ${m},${y} ${x},${y}`; }, ''); }
+function draw({id, type, data, opts}){
+  const box = $(id); if(!box) return; const W = box.clientWidth, H = box.clientHeight; if(!W) return;
+  const L = 34, B = 15, T = 10, R = 8, n = data.length, two = type === 'bars2';
+  const max = Math.max(...data.map(d => Math.max(d[1], two ? d[2] : 0)), 1) * 1.1;
+  const x = i => type === 'area' ? L + i*(W-L-R)/(n-1) : L + (i+.5)*(W-L-R)/n, y = v => T + (H-T-B)*(1-v/max);
+  let s = `<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8B5CF6" stop-opacity=".42"/><stop offset="1" stop-color="#8B5CF6" stop-opacity=".02"/></linearGradient></defs>`;
+  for(let g=0; g<=4; g++){ const v = max*g/4; s += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#EFEDF8"/><text x="0" y="${y(v)+3}" font-size="9.5" fill="#6E6E85">${opts.count ? Math.round(v) : short(v)}</text>`; }
+  data.forEach((d,i) => s += `<text x="${x(i)}" y="${H-3}" font-size="9.5" fill="#6E6E85" text-anchor="${type==='area' && i===0 ? 'start' : type==='area' && i===n-1 ? 'end' : 'middle'}">${d[0]}</text>`);
+  if(type === 'area'){ const p = data.map((d,i) => [x(i), y(d[1])]); s += `<path d="${curve(p)}L${x(n-1)},${H-B}L${x(0)},${H-B}Z" fill="url(#g${id})"/><path d="${curve(p)}" fill="none" stroke="#5636E8" stroke-width="2"/>`; p.forEach(q => s += `<circle cx="${q[0]}" cy="${q[1]}" r="2.8" fill="#fff" stroke="#5636E8" stroke-width="1.6"/>`); }
+  else { const w = Math.min(16, (W-L-R)/n*(two ? .3 : .45)); data.forEach((d,i) => { const bar = (v, dx, c) => v > 0 ? `<rect x="${x(i)+dx}" y="${y(v)}" width="${w}" height="${H-B-y(v)}" rx="3" fill="${c}"/>` : ''; s += two ? bar(d[1], -w-1, '#5636E8') + bar(d[2], 1, '#2FC58B') : bar(d[opts.col||1], -w/2, opts.color || '#8B5CF6'); }); }
+  data.forEach((d,i) => s += `<rect data-i="${i}" x="${x(i)-(W-L)/n/2}" y="0" width="${(W-L)/n}" height="${H}" fill="transparent"/>`);
+  box.innerHTML = s + '</svg><div class="tip"></div>';
+  box.querySelectorAll('rect[data-i]').forEach(r => r.onmouseenter = () => { const i = +r.dataset.i, d = data[i], t = box.querySelector('.tip'), v = d[opts.col||1];
+    t.textContent = d[0] + ' · ' + (opts.count ? v + ' invoices' : inr(v)) + (two ? ' · bought ' + inr(d[2]) : '');
+    t.style.cssText = `display:block;left:${Math.min(W-90, Math.max(80, x(i)))}px;top:${Math.max(24, y(v))}px`; });
+  box.onmouseleave = () => { const t = box.querySelector('.tip'); if(t) t.style.display = 'none'; };
+}
+const donut = (items, total, label) => { let off = 0; const col = ['#6D3BEB','#2FC58B','#3B9BF5','#F5B425'];
+  return `<div class="donut"><div class="ring"><svg viewBox="0 0 42 42">${items.map((it,i) => { const p = it[1]/total*100; const c = `<circle cx="21" cy="21" r="15.9155" fill="none" stroke="${col[i]}" stroke-width="6.4" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${-off}"/>`; off += p; return c; }).join('')}</svg><div>${inr(total)}<span>${label}</span></div></div><div class="legend">${items.map((it,i) => `<p><i class="dot" style="background:${col[i]}"></i><b>${it[0]}</b>${inr(it[1])} (${Math.round(it[1]/total*100)}%)</p>`).join('')}</div></div>`; };
+
+const VIEWS = {
+ 'Executive Dashboard': ['grid', () => `<div class="card strip">${[['cart','₹ 1,14,460.00',"Today's Sales"],['wallet','₹ 4,89,700.00','Monthly Sales'],['chart','₹ 1,14,449.99','Gross Profit'],['users','₹ 12,000.00','Customer Khata','color:var(--warn)'],['card','₹ 9,22,489.60','Supplier Payables','color:var(--bad)'],['layers','₹ 93,70,350.00','Inventory Value']].map(s => `<div><span class="ico">${ic(s[0])}</span><span style="min-width:0;color:inherit"><b style="${s[3]||''}">${s[1]}</b><span>${s[2]}</span></span></div>`).join('')}</div>`
+   + row('minmax(0,1.8fr) minmax(0,1fr)',
+       panel('Sales Velocity &amp; Volume','chart', chartBox('area', days), 'tall', '<span class="chip">7-Day Area View</span>', 'Last 7 days ending 30 Nov 2026'),
+       panel('Inventory Allocation','layers', donut([['Vehicle',8400000],['Electronics',970350]], 9370350, 'Total Value') + '<div class="note">Turnover rate is <b>0.39x</b> per annum.</div>', 'tall', '', 'Valuation cost and percentage'))
+   + row('minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr)',
+       panel('Sales vs Purchase','chart', chartBox('bars2', days.map(d => [d[0].slice(0,2), d[1], d[3]])), 'mid', '<span><i class="dot" style="background:#5636E8"></i> Sales &nbsp;<i class="dot" style="background:#2FC58B"></i> Purchase</span>'),
+       panel('Top Performing Products','award', table(['Product','Sales Value','Qty'], [['GALAXY S25 ULTRA',inr(310000),5],['PlayStation 5 Pro',inr(70000),1],['sony A20',inr(35000),1]], [1,2])),
+       panel('Recent Transactions','list', table(['Invoice No','Customer','Amount','Date &amp; Time'], [['<b>INV-27504</b>','sabha',inr(41300),'30 Nov, 02:26 pm'],['<b>INV-27503</b>','sabha',inr(73160),'30 Nov, 02:23 pm'],['<b>INV-27502</b>','Walk-in Customer',inr(219480),'29 Nov, 05:53 pm'],['<b>INV-27501</b>','Walk-in Customer',inr(73160),'29 Nov, 03:58 pm'],['<b>INV-27500</b>','Walk-in Customer',inr(82600),'29 Nov, 01:50 pm']], [2])))
+   + row('repeat(3,minmax(0,1fr))',
+       panel('Stock Shortages','alert', '<div class="list"><p><span><b>LED 4k UHD</b><small>Stock: 0 / 10 Piece</small></span><span class="chip bad">Low</span></p><p><span><b>E2E Return Test Product</b><small>Stock: 5 / 5 Piece</small></span><span class="chip bad">Low</span></p></div>', 'mid', '<span class="chip bad">2 items</span>'),
+       panel('Overdue Customer Credit','users', '<div class="list"><p><span><b>Test Customer 23.7 (Updated)</b><small>Phone: 9909024621</small></span><b style="color:var(--bad)">₹ 6,000.00</b></p><p><span><b>Test Customer 23.7 (Updated)</b><small>Phone: 9909005195</small></span><b style="color:var(--bad)">₹ 6,000.00</b></p></div>', 'mid', '<span class="chip warn">2 accounts</span>'),
+       panel('Automated Schedules','clock', '<div class="list scroll"><p><span><b>Daily Sales Report</b><small>Daily @ 20:00 (Excel)</small></span><span>🗑</span></p><p><span><b>Weekly Stock Audit</b><small>Weekly @ 08:00 (PDF)</small></span><span>🗑</span></p></div><div class="note">Saved on this computer. Emails are not sent yet.</div>', 'mid', '<button class="chip" data-sched="1">+ Add</button>'))],
+
+ 'Sales Analytics': ['chart', () => stat([['Invoice Volume','5 Invoices','','bill'],['Average Ticket Value','₹ 97,940.00','','wallet'],['Best Sales Date','29 Nov 2026','₹ 3,75,240.00','up'],['Peak Checkout Hour','2:00 PM - 3:00 PM','2 sales','clock']])
+   + row('repeat(2,minmax(0,1fr))',
+       panel('Checkout Transaction Counts','chart', chartBox('area', days.map(d => [d[0], d[2]]), {count:true}), 'mid', '<span class="chip">7 days</span>'),
+       panel('Monthly Turnover','chart', chartBox('bars', months), 'mid', '<span class="chip">Last 12 months</span>'))
+   + row('1fr', panel('Period Invoices Log','list', table(['Invoice #','Date','Customer','Subtotal','Discount','Tax (GST)','Grand Total'], [['<b>INV-27504</b>','30 Nov 2026, 02:26 pm','sabha','₹35000.00','₹0.00','₹6300.00','<b>₹41300.00</b>'],['<b>INV-27503</b>','30 Nov 2026, 02:23 pm','sabha','₹62000.00','₹0.00','₹11160.00','<b>₹73160.00</b>'],['<b>INV-27502</b>','29 Nov 2026, 05:53 pm','Walk-in Customer','₹186000.00','₹0.00','₹33480.00','<b>₹219480.00</b>'],['<b>INV-27501</b>','29 Nov 2026, 03:58 pm','Walk-in Customer','₹62000.00','₹0.00','₹11160.00','<b>₹73160.00</b>'],['<b>INV-27500</b>','29 Nov 2026, 01:50 pm','Walk-in Customer','₹69999.99','₹0.00','₹12600.00','<b>₹82600.00</b>']], [3,4,5,6]), 'tall', '<span class="filters" style="padding:0"><input placeholder="Search invoices..."></span>'))],
+
+ 'Product Analytics': ['box', () => '<div class="card filters"><button class="on">All</button><button>Vehicle</button><button>Electronics</button><input placeholder="Search products..."></div>'
+   + row('repeat(2,minmax(0,1fr))',
+       panel('Top Selling Catalog','award', table(['Product','Qty Sold','Revenue','Net Margin'], [['<b>GALAXY S25 ULTRA</b>','5 Pieces','₹310000','₹10000'],['<b>sony A20</b>','1 Pieces','₹35000','₹34800'],['<b>PlayStation 5 Pro</b>','1 Pieces','₹70000','₹69650']], [2,3])),
+       panel('Highest Margin Drivers','up', table(['Product','Category','Profit','Margin %'], [['<b>PlayStation 5 Pro</b>','Electronics','₹69650','99%'],['<b>sony A20</b>','Electronics','₹34800','99%'],['<b>GALAXY S25 ULTRA</b>','Electronics','₹10000','3%']], [2,3])))
+   + row('repeat(2,minmax(0,1fr))',
+       panel('Stock Shortages','alert', table(['Product Name','Current Stock','Alert Level'], [['<b>LED 4k UHD</b>','0 Pieces','10 Pieces'],['<b>E2E Return Test Product</b>','5 Pieces','5 Pieces']], [1,2])),
+       panel('Expiring Stock Batches','clock', table(['Product Name','Batch No','Expiry Date'], [])))],
+
+ 'Customer Analytics': ['users', () => stat([['Collection Performance','100.0%','Khata payments vs credit sales','gauge','color:var(--ok)'],['Outstanding Khata Debt','₹ 12,000.00','All customer credit','wallet','color:var(--bad)'],['Active Credit Accounts','2 Accounts','With a balance','users']])
+   + row('minmax(0,1.8fr) minmax(0,1fr)',
+       panel('Top Customers (Sales Volume)','award', table(['Customer','Phone','Invoices','Total Purchases'], [['<b>Walk-in Customer</b>','','3 sales','₹375240.00'],['<b>sabha</b>','9597595892','2 sales','₹114460.00']], [3])),
+       panel('Outstanding Credit Rankings','wallet', table(['Customer','Credit Balance'], [['<b>Test Customer 23.7 (Updated)</b>','₹6000.00'],['<b>Test Customer 23.7 (Updated)</b>','₹6000.00']], [1])))
+   + row('1fr', panel('Customer Purchase Frequency','list', table(['Customer','Mobile Phone','Total Invoices (All Time)','Frequency','Khata Balance'], [['<b>sabha</b>','9597595892','9 checkouts','<span class="chip ok">Daily/Very Regular</span>','₹0.00'],['<b>Retail Customer</b>','+91 99999 88888','3 checkouts','<span class="chip">Monthly Regular</span>','₹0.00'],['<b>Test Customer 23.7 (Updated)</b>','9909024621','1 checkouts','<span class="chip warn">Occasional / New</span>','₹6000.00'],['<b>Test Customer 23.7 (Updated)</b>','9909005195','1 checkouts','<span class="chip warn">Occasional / New</span>','₹6000.00'],['<b>Test Customer 23.7 (Updated)</b>','9908979790','0 checkouts','<span class="chip warn">Inactive</span>','₹0.00']], [4]), 'tall'))],
+
+ 'Supplier Analytics': ['truck', () => row('repeat(2,minmax(0,1fr))',
+       panel('Top Suppliers (Procurement Volume)','truck', table(['Supplier','Contact','Orders','Procurement Cost'], []), 'tall', '', 'No purchase orders this month. Choose This Year to see them.'),
+       panel('Procurement Cost Flow','chart', chartBox('bars', months, {col:2, color:'#5636E8'}), 'tall', '<span class="chip">Last 12 months</span>', 'Monthly purchase order value'))
+   + row('1fr', panel('Supplier Fulfillment &amp; Performance Score','shield', table(['Supplier','Fulfillment Rating','Score','Purchase Orders','Dues Outstanding'], [['<b>testing</b>','<span class="chip ok">Excellent</span>','100%','3 POs','₹7335.00'],['<b>SAMSUNG</b>','<span class="chip">Average</span>','75%','4 POs','₹708000.00'],['<b>Sony Global Supplier</b>','<span class="chip warn">Critical / Review</span>','60%','12 POs','₹207154.60']], [4]), 'mid', '<span class="chip warn">Estimate</span>'))],
+
+ 'Inventory Analytics': ['layers', () => stat([['Annualized Turnover Rate','0.39x','Stock replacement speed','up'],['Warehouse Allocations','3 Warehouses','Set up for this store','home'],['Dead Capital Valuation','₹ 84,00,500.00','No sales in this period','alert','color:var(--bad)']])
+   + row('1fr', panel('Dead Stock Capital Locking Analysis','alert', table(['Product Name','SKU','Category','Stock Units','Tied Up Capital'], [['<b>YAMAHA-R15</b>','SKU-484183221','Vehicle','35 Pieces','₹8400000.00'],['<b>E2E Return Test Product</b>','PROD-E2E-RET','Electronics','5 Pieces','₹500.00']], [3,4])))
+   + row('repeat(2,minmax(0,1fr))',
+       panel('Category Valuation Matrix','grid', table(['Category','Items','Cost Valuation'], [['<b>Electronics</b>','5 listings','₹970350.00'],['<b>Vehicle</b>','1 listings','₹8400000.00']], [2]), 'tall'),
+       panel('Stock Movement Summary','swap', '<div class="list"><p><span>Procured Stocks (Inward)</span><b style="color:var(--ok)">+0 units</b></p><p><span>Checkout Sales (Outward)</span><b style="color:var(--bad)">-7 units</b></p><p><span>Store stock adjustments</span><b>0 units</b></p><p><span>Customer stock returns</span><b>+0 units</b></p></div><div class="note">Warehouse stock distribution: 100% Main Store | 0% m2p ventures | 0% M2P COCOS</div>', 'tall'))],
+
+ 'Financial Dashboard': ['wallet', () => { const line = (a,b,c='') => `<div class="st ${c}"><span>${a}</span><span>${b}</span></div>`;
+   return stat([['EBITDA Net Profit','₹ 93,699.99','Uses an estimate','up','color:var(--ok)'],['GST Tax Liability','₹ 74,700.00','','bill'],['Outstanding Receivables','₹ 12,000.00','','wallet'],['Outstanding Payables','₹ 9,22,489.60','','card','color:var(--bad)']])
+   + row('repeat(2,minmax(0,1fr))',
+       panel('Profit &amp; Loss Statement','book', line('Gross Sales Revenue','₹ 4,14,999.99')+line('(-) Period Discounts','- ₹ 0.00')+line('Net Sales Revenue','₹ 4,14,999.99','total')+line('(-) Cost of Goods Sold','- ₹ 3,00,550.00')+line('Gross Profit','₹ 1,14,449.99','total')+line('(-) Operating Overheads (5%) <span class="chip warn">Estimate</span>','- ₹ 20,750.00')+line('EBITDA Net Profit Position','₹ 93,699.99','final'), '', '', '1 Nov to 30 Nov 2026'),
+       panel('Cash Flow Summary','wallet', line('Cash checkouts (Cash/UPI/Card)','₹ 4,89,700.00')+line('Customer Khata Collections','₹ 0.00')+line('Total Realized Cash In','₹ 4,89,700.00','total')+line('Supplier Disbursements','₹ 0.00')+line('Operating Overhead <span class="chip warn">Estimate</span>','₹ 20,750.00')+line('Total Outward Cash Payments','- ₹ 20,750.00','total')+line('Net Realized Cash Position','₹ 4,68,950.00','final'), '', '', 'Money actually received and paid')); }]
+};
+
+let current = 'Executive Dashboard';
+function show(name){
+  current = name; charts.length = 0;
+  $('tabs').innerHTML = Object.entries(VIEWS).map(([k,v]) => `<button class="${k===name?'on':''}" data-tab="${k}">${ic(v[0])}${k}</button>`).join('');
+  $('view').innerHTML = VIEWS[name][1]();
+  requestAnimationFrame(() => charts.forEach(draw));
+  setTimeout(() => charts.forEach(draw), 80);
+}
+let timer;
+const toast = m => { $('toast').textContent = 'Preview: ' + m; $('toast').style.display = 'block'; clearTimeout(timer); timer = setTimeout(() => $('toast').style.display = 'none', 2000); };
+document.addEventListener('click', e => {
+  const tab = e.target.closest('[data-tab]'); if(tab) return show(tab.dataset.tab);
+  if(e.target.closest('#sched, [data-sched]')) $('modal').style.display = 'grid';
+  if(e.target.closest('#close') || e.target === $('modal')) $('modal').style.display = 'none';
+  if(e.target.closest('#hide')) $('bar').remove();
+  const t = e.target.closest('button[data-toast]'); if(t){ toast(t.dataset.toast); $('modal').style.display = 'none'; }
+});
+document.querySelector('select[data-toast]').onchange = e => toast(e.target.dataset.toast);
+addEventListener('resize', () => charts.forEach(draw));
+show(current);
+</script>
+</body>
+</html>

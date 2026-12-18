@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barcode Intelligence Preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { padding: 18px 16px 40px; background: #f8f8fc; color: #1b1838; font: 13px/1.45 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 19px; font-weight: 800; }
+  h2 { margin: 30px 0 4px; padding-bottom: 5px; border-bottom: 2px solid #eee0c0; font-size: 15px; font-weight: 800; color: #3b1a9e; }
+  .note { margin: 2px 0 10px; color: #6e6a86; font-size: 12px; }
+  .small { color: #6e6a86; font-size: 11px; font-weight: 600; }
+  .cap { margin: 0 0 5px; font-weight: 800; }
+  .label { display: block; color: #6e6a86; font-size: 9.5px; font-weight: 700; text-transform: uppercase; text-align: left; }
+  .grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .btn, .royal { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 30px; padding: 0 12px; border: 1px solid #ecebf5; border-radius: 9px; background: #fff; color: #1b1838; font: 700 12px "Segoe UI", system-ui, sans-serif; white-space: nowrap; }
+  .royal { border-color: #3b1a9e; background: linear-gradient(135deg, #3b1a9e, #5636e8); color: #fff; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 9px; border-radius: 99px; font-size: 10.5px; font-weight: 800; white-space: nowrap; }
+  .b-warn { background: #fff1d6; color: #8a5a00; }
+  .b-ok { background: #dcf5ea; color: #0e7a57; }
+  .b-bad { background: #fde7eb; color: #c42b4a; }
+  .b-wait { background: #f0eff6; color: #55516e; }
+  .new { outline: 2px dashed #d9a441; outline-offset: 2px; }
+
+  /* New-item card (same look as today's card, plus the new parts) */
+  .card { width: 440px; padding: 11px 12px; border: 1px solid #f3d9a4; border-left: 5px solid #d9a441; border-radius: 10px; background: #fffaf0; box-shadow: 0 10px 26px rgb(30 20 90 / 0.14); }
+  .card.plain { border-color: #ecebf5; border-left-color: #5636e8; background: #fff; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .found { display: flex; gap: 10px; margin: 8px 0; padding: 8px; border: 1px solid #ecebf5; border-radius: 9px; background: #fff; }
+  .pic { display: grid; place-items: center; width: 58px; height: 58px; flex: none; border: 1px solid #ecebf5; border-radius: 8px; background: #fafafe; color: #9a96b0; font-size: 9px; font-weight: 800; }
+  .found b { font-size: 13px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+  .tag { padding: 1px 7px; border-radius: 6px; background: #f0eff6; color: #55516e; font-size: 10px; font-weight: 700; }
+  .prices { display: grid; grid-template-columns: 1fr 1fr 70px; gap: 8px; margin: 8px 0 4px; }
+  .box { min-height: 32px; padding: 5px 8px; border: 1px solid #ecebf5; border-radius: 8px; background: #fff; font-size: 12.5px; font-weight: 700; }
+  .box.mrp { background: #f6f5fb; }
+  .box.ask { border: 2px solid #5636e8; }
+  .box.err { border: 2px solid #c42b4a; background: #fff6f7; }
+  .box .src { display: block; margin-top: 1px; font-size: 9.5px; font-weight: 700; color: #0e7a57; }
+  .box .src.no { color: #8a5a00; }
+  .msg { margin: 4px 0; font-size: 11.5px; font-weight: 700; }
+  .msg.err { color: #c42b4a; }
+  .msg.ok { color: #0e7a57; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+  .spin { display: inline-block; width: 12px; height: 12px; border: 2px solid #d9d4f5; border-top-color: #5636e8; border-radius: 50%; }
+  .credit { margin-top: 6px; font-size: 10px; color: #6e6a86; }
+
+  /* Save Product popup */
+  .modal { width: 520px; overflow: hidden; border-radius: 12px; background: #fff; box-shadow: 0 14px 40px rgb(30 20 90 / 0.2); }
+  .mhead { padding: 11px 14px; background: linear-gradient(135deg, #3b1a9e, #5636e8); color: #fff; }
+  .mhead b { display: block; font-size: 15px; }
+  .mhead span { font-size: 11.5px; opacity: 0.9; }
+  .mbody { padding: 12px 14px; }
+  .mgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .wide { grid-column: span 2; }
+  .full { grid-column: 1 / -1; }
+  .mfoot { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px; border-top: 1px solid #ecebf5; }
+
+  /* Phone */
+  .phone { width: 245px; padding: 8px; border-radius: 26px; background: #1b1838; }
+  .screen { display: flex; flex-direction: column; height: 480px; overflow: hidden; border-radius: 19px; background: #fff; }
+  .shead { padding: 10px 12px; border-bottom: 1px solid #ecebf5; font-weight: 800; }
+  .view { position: relative; display: grid; place-items: center; height: 190px; flex: none; background: #3a2f3d; }
+  .labelpic { width: 190px; height: 130px; padding: 8px; border-radius: 8px; background: #d6477f; color: #fff; font-size: 8px; line-height: 1.5; }
+  .guide { position: absolute; left: 16px; right: 16px; bottom: 26px; height: 54px; border: 3px solid #fff; border-radius: 10px; }
+  .hint { position: absolute; bottom: 6px; left: 0; right: 0; color: #fff; font-size: 10.5px; font-weight: 700; text-align: center; text-shadow: 0 1px 3px #000; }
+  .pad { padding: 10px 12px; }
+  .snip { margin: 6px 0; padding: 7px 9px; border-radius: 8px; background: #f3f0ff; font: 600 11.5px Consolas, monospace; }
+  .snip mark { background: #ffe58a; border-radius: 3px; padding: 0 2px; }
+  .ign { color: #9a96b0; text-decoration: line-through; }
+  .lines span { display: block; margin-bottom: 4px; padding: 6px 9px; border: 1px solid #ecebf5; border-radius: 8px; font-size: 11.5px; font-weight: 600; }
+  .center { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px; text-align: center; }
+  .phonecap { width: 245px; margin-top: 6px; text-align: center; font-size: 11.5px; font-weight: 700; color: #6e6a86; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { padding: 6px 10px; border-bottom: 1px solid #ecebf5; text-align: left; vertical-align: top; }
+  th { color: #6e6a86; font-size: 10px; text-transform: uppercase; }
+  .scroll { overflow-x: auto; border: 1px solid #ecebf5; border-radius: 11px; background: #fff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Barcode Intelligence – Preview</h1>
+  <p class="note">Unknown product → name and details if found → MRP and selling price shown separately. Names, prices and pictures are samples. Nothing in your app has changed yet. A dashed gold line marks new parts.</p>
+
+  <h2>1. Unknown product goes into the bill (the card on the POS)</h2>
+  <p class="note">Same card as today. It appears at the bottom right of the billing screen. The item is already in the bill; billing is never blocked.</p>
+  <div class="grid">
+    <div>
+      <p class="cap">A. Looking up (about 1 second)</p>
+      <div class="card">
+        <div class="head"><span><b>New item added to bill</b> <span class="badge b-warn">NOT SAVED</span></span></div>
+        <p class="small">Barcode 8901030865398</p>
+        <p class="msg new" style="display:inline-block;margin-top:8px"><span class="spin"></span> Looking up product…</p>
+      </div>
+    </div>
+
+    <div>
+      <p class="cap">B. Found, but no MRP in the database</p>
+      <div class="card">
+        <div class="head"><span><b>New item added to bill</b> <span class="badge b-warn">NOT SAVED</span></span></div>
+        <div class="found new">
+          <div class="pic">IMAGE</div>
+          <div>
+            <b>Orange Drink</b>
+            <div class="small">Sample Brand · 250 ml</div>
+            <div class="tags"><span class="tag">Beverages</span><span class="tag">8901030865398</span></div>
+          </div>
+        </div>
+        <div class="prices">
+          <div><span class="label">MRP</span><div class="box mrp new">Not available<span class="src no">Scan label or type</span></div></div>
+          <div><span class="label">Selling price *</span><div class="box ask">₹</div></div>
+          <div><span class="label">GST</span><div class="box">0% ▾</div></div>
+        </div>
+        <div class="row" style="justify-content:flex-start"><button class="btn new">📷 Scan label</button><button class="btn">Type MRP</button></div>
+        <div class="row"><button class="btn">Remove</button><button class="btn">Save Product (if you want)</button></div>
+        <p class="credit">Name and details: Open Food Facts contributors · looked up 2 Dec 2026</p>
+      </div>
+    </div>
+
+    <div>
+      <p class="cap">C. MRP confirmed from the label</p>
+      <div class="card">
+        <div class="head"><span><b>New item added to bill</b> <span class="badge b-warn">NOT SAVED</span> <span class="badge b-ok">from phone</span></span></div>
+        <div class="found">
+          <div class="pic">IMAGE</div>
+          <div><b>Orange Drink</b><div class="small">Sample Brand · 250 ml</div></div>
+        </div>
+        <div class="prices">
+          <div><span class="label">MRP</span><div class="box mrp new">₹ 80.00<span class="src">✓ Verified from label</span></div></div>
+          <div><span class="label">Selling price *</span><div class="box ask new">₹ 80<span class="src" style="color:#6e6a86">suggested = MRP, you can change</span></div></div>
+          <div><span class="label">GST</span><div class="box">0% ▾</div></div>
+        </div>
+        <div class="row"><button class="btn">Remove</button><button class="btn">Save Product (if you want)</button></div>
+      </div>
+    </div>
+
+    <div>
+      <p class="cap">D. Selling price above MRP</p>
+      <div class="card">
+        <div class="head"><span><b>New item added to bill</b> <span class="badge b-warn">NOT SAVED</span></span></div>
+        <div class="prices">
+          <div><span class="label">MRP</span><div class="box mrp">₹ 80.00<span class="src">✓ Verified from label</span></div></div>
+          <div><span class="label">Selling price *</span><div class="box err">₹ 95</div></div>
+          <div><span class="label">GST</span><div class="box">0% ▾</div></div>
+        </div>
+        <p class="msg err new" style="display:inline-block">Selling price cannot be more than the MRP (₹ 80.00). This item cannot be billed until it is fixed.</p>
+      </div>
+    </div>
+
+    <div>
+      <p class="cap">E. Nothing found anywhere</p>
+      <div class="card">
+        <div class="head"><span><b>Unknown product</b> <span class="badge b-warn">NOT SAVED</span></span></div>
+        <p class="small">Barcode 8901396040606 · not found in any database. Nothing is guessed.</p>
+        <div class="grid" style="gap:8px;margin:8px 0">
+          <div style="flex:1"><span class="label">Item name</span><div class="box">Item 8901396040606</div></div>
+        </div>
+        <div class="prices">
+          <div><span class="label">MRP</span><div class="box mrp">Not available</div></div>
+          <div><span class="label">Selling price *</span><div class="box ask">₹</div></div>
+          <div><span class="label">GST</span><div class="box">0% ▾</div></div>
+        </div>
+        <div class="row" style="justify-content:flex-start"><button class="btn new">📷 Scan label</button><button class="btn">Type MRP</button></div>
+      </div>
+    </div>
+  </div>
+
+  <h2>2. Save Product (optional)</h2>
+  <p class="note">The existing popup. New: MRP and selling price side by side, with where each came from. A saved product's price is never changed by a lookup.</p>
+  <div class="modal">
+    <div class="mhead"><b>Save to Products</b><span>Barcode 8901030865398 · the item stays on this bill</span></div>
+    <div class="mbody">
+      <div class="mgrid">
+        <div class="wide"><span class="label">Product name *</span><div class="box">Orange Drink 250 ml</div></div>
+        <div><span class="label">Brand</span><div class="box">Sample Brand</div></div>
+        <div><span class="label">Category *</span><div class="box">Beverages ▾</div></div>
+        <div><span class="label">Unit *</span><div class="box">Piece ▾</div></div>
+        <div><span class="label">GST % *</span><div class="box">12% ▾</div></div>
+        <div class="new"><span class="label">MRP (printed)</span><div class="box mrp">₹ 80.00</div></div>
+        <div class="new"><span class="label">Selling price *</span><div class="box ask">₹ 78</div></div>
+        <div><span class="label">Purchase price *</span><div class="box">₹ 60</div></div>
+        <div><span class="label">Stock you have now *</span><div class="box">24</div></div>
+        <div class="full"><span class="small">MRP: <b>Verified from label</b>, 2 Dec 2026 · Details: Open Food Facts, 2 Dec 2026</span></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn">Cancel</button><button class="royal">Save Product</button></div>
+  </div>
+
+  <h2>3. Reading the label on the phone</h2>
+  <p class="note">Press <b>Scan label</b> on the POS card, or on the phone scanner page. The picture is read on the phone and is <b>never uploaded</b>. Only the confirmed number and a short text line go to the POS.</p>
+  <div class="grid">
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="shead">Scan label</div>
+        <div class="view"><div class="labelpic">Net Volume 180 ml<br>MRP ₹ 80.00 (Incl. of all taxes)<br>Mfd 08/26 · Batch UNC984</div><div class="guide"></div><p class="hint">Put the MRP line inside the box. Keep still.</p></div>
+        <div class="pad"><div class="royal" style="width:100%;height:38px">Take picture</div><p class="small" style="margin-top:8px">Tip: avoid glare. Hold 15–20 cm away. Press Torch if it is dark.</p></div>
+        <div class="pad" style="margin-top:auto;border-top:1px solid #ecebf5"><span class="small">🔒 The picture stays on this phone.</span></div>
+      </div></div>
+      <p class="phonecap">1. Aim and take the picture</p>
+    </div>
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="shead">Check the MRP</div>
+        <div class="pad">
+          <span class="badge b-wait">Medium confidence</span>
+          <p style="margin-top:8px;font-size:11px" class="small">Found on the label</p>
+          <div class="snip">Net Volume 180 ml<br><mark>MRP ₹ 80.00</mark> (Incl. of all taxes)<br><span class="ign">Mfd 08/26</span> · <span class="ign">Batch UNC984</span></div>
+          <span class="label" style="margin-top:6px">MRP detected</span>
+          <div class="box ask new" style="font-size:18px">₹ 80.00</div>
+          <p class="small" style="margin-top:6px">Dates, batch numbers and weights were ignored. Correct the number if it is wrong.</p>
+          <p class="small" style="margin-top:6px">Pack size seen: <b>180 ml</b></p>
+        </div>
+        <div class="pad" style="margin-top:auto;display:flex;gap:8px"><div class="btn" style="flex:1">Retry</div><div class="royal" style="flex:2">Use this MRP</div></div>
+      </div></div>
+      <p class="phonecap">2. You check it, then confirm</p>
+    </div>
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="shead">Could not find an MRP</div>
+        <div class="pad">
+          <span class="badge b-bad">Not sure</span>
+          <p class="small" style="margin:8px 0 4px">These lines were read. Tap the line with the MRP, or type it.</p>
+          <div class="lines"><span>Net Volume 180 ml</span><span>₹ 8O.00 08/26</span><span>Batch UNC984 · 05.56</span><span>Mfd by Sample Pvt Ltd</span></div>
+          <span class="label">Type MRP</span>
+          <div class="box ask">₹</div>
+        </div>
+        <div class="pad" style="margin-top:auto;display:flex;gap:8px"><div class="btn" style="flex:1">Retry</div><div class="royal" style="flex:2">Use this MRP</div></div>
+      </div></div>
+      <p class="phonecap">3. Unclear picture: nothing is guessed</p>
+    </div>
+    <div>
+      <p class="cap">On the POS after you confirm</p>
+      <div class="card plain" style="width:300px">
+        <div class="head"><span><b>MRP received</b> <span class="badge b-ok">from phone</span></span></div>
+        <p class="small" style="margin-top:6px">Orange Drink · MRP ₹ 80.00 · Verified from label</p>
+        <p class="small">The item's MRP box is filled and the selling price is suggested.</p>
+      </div>
+    </div>
+  </div>
+
+  <h2>4. Messages</h2>
+  <div class="scroll">
+    <table>
+      <tr><th>Situation</th><th>What the cashier sees</th></tr>
+      <tr><td>Known product in BillMaster</td><td>Added at once. <b>No lookup, price unchanged.</b></td></tr>
+      <tr><td>Lookup is slow or the internet is down</td><td>“Could not look up details. You can still bill it.” Type name and price.</td></tr>
+      <tr><td>Too many lookups in a minute</td><td>“Lookup is busy. Details are skipped for this item.” The item is still added.</td></tr>
+      <tr><td>Different names from two databases</td><td>Both shown. You pick one or type your own.</td></tr>
+      <tr><td>MRP typed by hand</td><td>Marked “Entered” (not verified). The selling price is <b>not</b> suggested.</td></tr>
+      <tr><td>Label picture unclear</td><td>“Not sure. Check the lines or type the MRP.” Nothing is saved.</td></tr>
+      <tr><td>Camera refused</td><td>Message, and the type-it box stays.</td></tr>
+    </table>
+  </div>
+
+  <h2>5. Stays the same</h2>
+  <div class="scroll">
+    <table>
+      <tr><td>Billing, GST, discounts, stock, payments, invoices</td><td>Not changed</td></tr>
+      <tr><td>USB / Bluetooth scanner, camera, phone pairing, https door</td><td>Not changed</td></tr>
+      <tr><td>Old products and their MRP and selling price</td><td>Not changed (their MRP counts as “not verified”)</td></tr>
+      <tr><td>Product photos</td><td>Stay on the phone. Product pictures from Open Food Facts are shown by link, with credit.</td></tr>
+    </table>
+  </div>
+</main>
+</body>
+</html>

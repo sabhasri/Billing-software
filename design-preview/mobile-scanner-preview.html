@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobile Scanner Preview</title>
+<style>
+  /* Colours and sizes copied from the billing screen */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { padding: 18px 16px 40px; background: #f8f8fc; color: #1b1838; font: 13px/1.45 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 940px; margin: 0 auto; }
+  h1 { font-size: 19px; font-weight: 800; }
+  h2 { margin: 30px 0 4px; padding-bottom: 5px; border-bottom: 2px solid #eee0c0; font-size: 15px; font-weight: 800; color: #3b1a9e; }
+  .note { margin: 2px 0 10px; color: #6e6a86; font-size: 12px; }
+  .card { border: 1px solid #ecebf5; border-radius: 11px; background: #fff; box-shadow: 0 3px 10px rgb(60 40 140 / 0.06); }
+  .pad { padding: 10px 12px; }
+  .small { color: #6e6a86; font-size: 11px; font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .box { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid #ecebf5; border-radius: 9px; background: #fff; color: #9a96b0; font-weight: 600; }
+  .search { flex: 1; min-width: 180px; overflow: hidden; white-space: nowrap; font-size: 12px; }
+  .scan { width: 200px; border-color: #c9bdfb; background: #f3f0ff; color: #5636e8; }
+  .btn, .royal { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 13px; border: 1px solid #ecebf5; border-radius: 9px; background: #fff; color: #1b1838; font: 700 12px "Segoe UI", system-ui, sans-serif; white-space: nowrap; }
+  .royal { border-color: #3b1a9e; background: linear-gradient(135deg, #3b1a9e, #5636e8); color: #fff; }
+  .danger { color: #c42b4a; }
+  .sm { height: 28px; }
+  .new { outline: 2px dashed #d9a441; outline-offset: 2px; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #17a673; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 10px; border-radius: 99px; font-size: 11px; font-weight: 800; }
+  .b-wait { background: #f0eff6; color: #55516e; }
+  .b-ok { background: #dcf5ea; color: #0e7a57; }
+  .b-bad { background: #fde7eb; color: #c42b4a; }
+  .b-warn { background: #fff1d6; color: #8a5a00; }
+  svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ico { width: 15px; height: 15px; }
+
+  .cols { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+  .panel { width: 290px; overflow: hidden; box-shadow: 0 10px 26px rgb(30 20 90 / 0.14); }
+  .phead { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: linear-gradient(135deg, #3b1a9e, #5636e8); color: #fff; font-weight: 800; }
+  .pbody { display: flex; flex-direction: column; gap: 8px; padding: 12px; align-items: center; text-align: center; }
+  .qr { width: 150px; height: 150px; padding: 6px; border: 1px solid #ecebf5; border-radius: 8px; background: #fff; stroke: none; }
+  .qr.old { opacity: 0.25; }
+  .kv { width: 100%; display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; text-align: left; font-size: 12px; }
+  .kv span:nth-child(odd) { color: #6e6a86; font-weight: 700; }
+  .steps { width: 100%; text-align: left; font-size: 12px; font-weight: 600; padding-left: 16px; }
+  .cap { margin-top: 6px; text-align: center; font-size: 11.5px; font-weight: 700; color: #6e6a86; }
+
+  .toast { display: flex; align-items: center; gap: 10px; max-width: 440px; margin-bottom: 8px; padding: 10px 12px; border: 1px solid #bfe8d8; border-left: 5px solid #0e7a57; border-radius: 10px; background: #effaf5; }
+  .toast.err { border-color: #e7a3b0; border-left-color: #c42b4a; background: #fff6f7; }
+  .toast.warn { border-color: #f3d9a4; border-left-color: #d9a441; background: #fffaf0; }
+  .grow { flex: 1; min-width: 0; }
+  .amount { color: #3b1a9e; font-size: 16px; font-weight: 800; white-space: nowrap; }
+  .field { height: 30px; padding: 5px 8px; border: 1px solid #ecebf5; border-radius: 8px; background: #fff; font-size: 12px; font-weight: 600; color: #9a96b0; text-align: left; white-space: nowrap; overflow: hidden; }
+  .field.price { border: 2px solid #5636e8; width: 90px; }
+  .qgrid { display: grid; grid-template-columns: 1fr 90px 70px; gap: 8px; margin: 6px 0; }
+  .label { display: block; color: #6e6a86; font-size: 9.5px; font-weight: 700; text-transform: uppercase; text-align: left; }
+
+  .phones { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+  .phone { width: 250px; padding: 8px; border-radius: 26px; background: #1b1838; }
+  .screen { display: flex; flex-direction: column; height: 470px; overflow: hidden; border-radius: 19px; background: #fff; }
+  .shead { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; font-weight: 800; border-bottom: 1px solid #ecebf5; }
+  .status { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 12px; background: #effaf5; font-size: 11.5px; font-weight: 700; }
+  .status.off { background: #fff6f7; }
+  .view { position: relative; display: grid; place-items: center; height: 170px; flex: none; background: #26243c; }
+  .frame { position: relative; width: 170px; height: 84px; border: 3px solid #fff; border-radius: 12px; }
+  .bars { position: absolute; inset: 16px 14px; background: repeating-linear-gradient(90deg, #fff 0 2px, transparent 2px 5px, #fff 5px 9px, transparent 9px 12px); opacity: 0.85; }
+  .laser { position: absolute; left: 8px; right: 8px; top: 50%; height: 2px; background: #ff4d6d; }
+  .hint { position: absolute; bottom: 7px; left: 0; right: 0; color: #d9d6ee; font-size: 10.5px; font-weight: 700; text-align: center; }
+  .ctrl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 10px; }
+  .last { margin: 0 10px 8px; padding: 8px 10px; border: 1px solid #ecebf5; border-radius: 10px; background: #fafafe; }
+  .last b { font-size: 14px; letter-spacing: 0.02em; }
+  .center { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px; text-align: center; }
+  .full { width: 100%; }
+  .foot { margin-top: auto; padding: 10px; border-top: 2px solid #eee0c0; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { padding: 6px 10px; border-bottom: 1px solid #ecebf5; text-align: left; vertical-align: top; }
+  th { color: #6e6a86; font-size: 10px; text-transform: uppercase; }
+  .scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+<svg style="display:none">
+  <symbol id="phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="cam" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M8 8v8M12 8v8M16 8v8"/></symbol>
+</svg>
+
+<main>
+  <h1>Mobile Scanner Preview</h1>
+  <p class="note">Phone camera as a wireless scanner for the desktop bill. Names, numbers and the QR picture are samples. Nothing in your app has changed yet. Parts with a dashed gold line are new.</p>
+
+  <h2>1. Desktop billing screen</h2>
+  <p class="note">One new button. The rest of the screen stays the same.</p>
+  <div class="card pad">
+    <div class="row">
+      <div class="box search"><svg class="ico"><use href="#search"/></svg>Search by product name, SKU or barcode... (F2)</div>
+      <div class="box scan"><svg class="ico"><use href="#scan"/></svg>Scan barcode (F3)</div>
+      <button class="btn"><svg class="ico"><use href="#cam"/></svg>Camera</button>
+      <button class="btn new"><svg class="ico"><use href="#phone"/></svg>Mobile Scanner <span class="dot"></span></button>
+    </div>
+    <p class="small" style="margin-top:8px"><span class="dot"></span> Phone connected. USB and Bluetooth scanners keep working as before.</p>
+  </div>
+
+  <h2>2. Mobile Scanner window (desktop)</h2>
+  <div class="cols">
+    <div>
+      <div class="card panel">
+        <div class="phead">Mobile Scanner <span>✕</span></div>
+        <div class="pbody">
+          <span class="badge b-wait">● Waiting for phone</span>
+          <svg class="qr" id="qr1" viewBox="0 0 29 29"></svg>
+          <ol class="steps">
+            <li>Open your phone camera and scan this code.</li>
+            <li>Sign in with the same user.</li>
+            <li>Allow the camera and scan products.</li>
+          </ol>
+          <span class="small">Code works once. Expires in <b>1:48</b>.</span>
+          <button class="btn sm">Make a new code</button>
+        </div>
+      </div>
+      <p class="cap">Waiting</p>
+    </div>
+    <div>
+      <div class="card panel">
+        <div class="phead">Mobile Scanner <span>✕</span></div>
+        <div class="pbody">
+          <span class="badge b-ok">● Connected</span>
+          <div class="kv">
+            <span>Phone</span><span>Samsung Galaxy A34</span>
+            <span>Browser</span><span>Chrome 131</span>
+            <span>User</span><span>Test Admin (you)</span>
+            <span>Connected</span><span>10:42 am</span>
+            <span>Scans</span><span>12</span>
+            <span>Last scan</span><span>8900000000017<br>Added: Mango Juice 200 ml</span>
+          </div>
+          <button class="btn danger full">Disconnect Device</button>
+        </div>
+      </div>
+      <p class="cap">Connected</p>
+    </div>
+    <div>
+      <div class="card panel">
+        <div class="phead">Mobile Scanner <span>✕</span></div>
+        <div class="pbody">
+          <span class="badge b-bad">● Disconnected</span>
+          <svg class="qr old" id="qr2" viewBox="0 0 29 29"></svg>
+          <p><b>The phone lost connection.</b></p>
+          <p class="small">No scans can be added until you connect again. Make a new code and scan it with the phone.</p>
+          <button class="royal full">Make a new code</button>
+        </div>
+      </div>
+      <p class="cap">Disconnected, or code expired</p>
+    </div>
+  </div>
+
+  <h2>3. On the desktop when the phone scans</h2>
+  <p class="note">The same messages as a USB scan, with “from phone” added. The next scan is never blocked.</p>
+  <div class="toast"><div class="grow"><b>Added: Mango Juice 200 ml</b> <span class="badge b-ok">from phone</span><div class="small">8900000000017 · GST 12% · Stock left 22 · In cart: 3</div></div><span class="amount">₹20.00</span></div>
+  <div class="toast err"><div class="grow"><b>Only 3 Piece of Mango Juice 200 ml left in Main Store.</b> <span class="badge b-warn">from phone</span></div><button class="btn sm">OK</button></div>
+  <div class="toast warn" style="max-width:440px;flex-direction:column;align-items:stretch">
+    <div><b>New item added to bill</b> <span class="badge b-warn">NOT SAVED</span> <span class="badge b-ok">from phone</span></div>
+    <div class="small">Barcode 8900000000024 · name found on Open Food Facts, please check</div>
+    <div class="qgrid"><div><span class="label">Item name</span><div class="field" style="color:#1b1838">Orange Drink 250 ml</div></div><div><span class="label">Price *</span><div class="field price">₹</div></div><div><span class="label">GST</span><div class="field" style="color:#1b1838">0% ▾</div></div></div>
+    <div class="row" style="justify-content:flex-end"><button class="btn sm">Remove</button><button class="btn sm">Save to Products (if you want)</button></div>
+  </div>
+  <p class="note">Unknown barcode works as you chose before: it goes into the bill, you type the price, and Save to Products is optional.</p>
+  <div class="toast err" style="max-width:440px"><div class="grow"><b>POS is busy.</b> A window is open on the desktop, so the scan was not added. Close it and scan again.</div></div>
+
+  <h2>4. Phone</h2>
+  <p class="note">A page inside BillMaster. It opens when the phone camera reads the desktop QR.</p>
+  <div class="phones">
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="shead">BillMaster Scanner</div>
+        <div class="center">
+          <span class="badge b-wait">● Connecting...</span>
+          <b>Connect to the POS of Test Admin?</b>
+          <p class="small">Signed in as Test Admin. Products you scan will be added to that bill.</p>
+          <button class="royal full">Connect</button>
+          <button class="btn full">Cancel</button>
+        </div>
+      </div></div>
+      <p class="cap">After the QR opens (sign-in first, if needed)</p>
+    </div>
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="shead">BillMaster Scanner <button class="btn sm">Disconnect</button></div>
+        <div class="status"><span><span class="dot"></span> Connected to POS · Test Admin</span></div>
+        <div class="view"><div class="frame"><div class="bars"></div><div class="laser"></div></div><p class="hint">Hold the barcode inside the box</p></div>
+        <div class="ctrl"><button class="btn sm">Torch on</button><button class="btn sm">Stop Scanner</button></div>
+        <div class="last"><span class="small">Last scanned</span><br><b>8900000000017</b><br><span class="badge b-ok">✓ Added: Mango Juice 200 ml</span></div>
+        <div class="ctrl" style="grid-template-columns:1fr auto;padding-top:0"><div class="field">Type barcode number</div><button class="btn sm">Send</button></div>
+      </div></div>
+      <p class="cap">Scanning (stays open for the next item)</p>
+    </div>
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="shead">BillMaster Scanner</div>
+        <div class="status"><span><span class="dot"></span> Connected to POS</span></div>
+        <div class="center">
+          <svg style="width:34px;height:34px;color:#c42b4a"><use href="#cam"/></svg>
+          <b>Camera permission is off</b>
+          <p class="small">Allow the camera for this site in your browser settings. You can also type the number.</p>
+          <div class="field full">Type barcode number</div>
+          <button class="royal full">Send</button>
+          <button class="btn full">Try camera again</button>
+        </div>
+      </div></div>
+      <p class="cap">Camera refused</p>
+    </div>
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="shead">BillMaster Scanner</div>
+        <div class="status off"><span><span class="dot" style="background:#c42b4a"></span> Not connected</span></div>
+        <div class="center">
+          <b>This code has expired or was already used.</b>
+          <p class="small">Ask for a new code on the POS screen: Mobile Scanner → Make a new code.</p>
+          <button class="royal full">Scan the new QR</button>
+          <p class="small">Lost the network? Scans are <b>not</b> saved for later, so nothing lands on the wrong bill.</p>
+        </div>
+      </div></div>
+      <p class="cap">Expired code, or connection lost</p>
+    </div>
+  </div>
+
+  <h2>5. Messages</h2>
+  <div class="card scroll">
+    <table>
+      <tr><th>Situation</th><th>Phone</th><th>Desktop</th></tr>
+      <tr><td>Code expired or used</td><td>“This code has expired or was already used.”</td><td>Status: Disconnected / expired</td></tr>
+      <tr><td>Different user on the phone</td><td>“Sign in as Test Admin to use this POS.”</td><td>Nothing</td></tr>
+      <tr><td>Desktop screen closed</td><td>“The POS screen is not open.” (not added)</td><td>—</td></tr>
+      <tr><td>Window open on desktop</td><td>“POS is busy. Scan again.”</td><td>“POS is busy” message</td></tr>
+      <tr><td>Too many scans too fast</td><td>“Slow down.”</td><td>Nothing</td></tr>
+      <tr><td>Phone network lost</td><td>“No connection. This scan was not sent.”</td><td>Status: Disconnected after 30 seconds</td></tr>
+      <tr><td>Disconnect Device pressed</td><td>“Disconnected from POS.”</td><td>Status: Disconnected</td></tr>
+      <tr><td>Camera refused or missing</td><td>Message and typing box</td><td>—</td></tr>
+    </table>
+  </div>
+</main>
+
+<script>
+  // Sample picture only. The real QR will be drawn by a QR library and holds a one-time link.
+  function sample(id, seed) {
+    let s = seed, n = 29, out = "";
+    const rnd = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
+    const finder = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7" fill="#1b1838"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#1b1838"/>`;
+    const inFinder = (x, y) => (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!inFinder(x, y) && rnd() > 0.52) out += `<rect x="${x}" y="${y}" width="1" height="1" fill="#1b1838"/>`;
+    out += finder(0, 0) + finder(n - 7, 0) + finder(0, n - 7);
+    document.getElementById(id).innerHTML = out;
+  }
+  sample("qr1", 7); sample("qr2", 7);
+</script>
+</body>
+</html>

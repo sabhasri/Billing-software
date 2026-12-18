@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Barcode Scanning Preview</title>
+<style>
+  /* Colours and sizes copied from pos.module.css, so this matches the billing screen */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { padding: 18px 16px 40px; background: #f8f8fc; color: #1b1838; font: 13px/1.45 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 19px; font-weight: 800; }
+  h2 { margin: 30px 0 4px; padding-bottom: 5px; border-bottom: 2px solid #eee0c0; font-size: 15px; font-weight: 800; color: #3b1a9e; }
+  .note { margin: 2px 0 10px; color: #6e6a86; font-size: 12px; }
+  .card { border: 1px solid #ecebf5; border-radius: 11px; background: #fff; box-shadow: 0 3px 10px rgb(60 40 140 / 0.06); }
+  .pad { padding: 10px 12px; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; font-size: 12px; font-weight: 700; }
+  .flow span { padding: 5px 10px; border: 1px solid #ecebf5; border-radius: 8px; background: #fff; }
+  .flow i { color: #9a96b0; font-style: normal; }
+
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .box { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid #ecebf5; border-radius: 9px; background: #fff; color: #9a96b0; font-weight: 600; }
+  .search { flex: 1; min-width: 200px; overflow: hidden; white-space: nowrap; font-size: 12px; }
+  .scan { width: 260px; border-color: #c9bdfb; background: #f3f0ff; color: #5636e8; }
+  .btn, .royal { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 13px; border: 1px solid #ecebf5; border-radius: 9px; background: #fff; color: #1b1838; font: 700 12px "Segoe UI", system-ui, sans-serif; white-space: nowrap; }
+  .royal { border-color: #3b1a9e; background: linear-gradient(135deg, #3b1a9e, #5636e8); color: #fff; }
+  .new { outline: 2px dashed #d9a441; outline-offset: 2px; }
+  .tag { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 99px; background: #fff1d6; color: #8a5a00; font-size: 10px; font-weight: 800; vertical-align: middle; }
+  svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ready { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 11px; font-weight: 700; color: #6e6a86; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #17a673; }
+
+  .toast { display: flex; align-items: center; gap: 12px; max-width: 460px; padding: 10px 12px; border: 1px solid #bfe8d8; border-left: 5px solid #0e7a57; border-radius: 10px; background: #effaf5; }
+  .thumb { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 8px; background: #fff; border: 1px solid #ecebf5; color: #6e6a86; font-size: 9px; font-weight: 800; text-align: center; }
+  .grow { flex: 1; min-width: 0; }
+  .small { color: #6e6a86; font-size: 11px; font-weight: 600; }
+  .price { color: #3b1a9e; font-size: 16px; font-weight: 800; white-space: nowrap; }
+
+  .phones { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+  .phone { width: 262px; padding: 8px; border-radius: 26px; background: #1b1838; }
+  .screen { display: flex; flex-direction: column; height: 468px; overflow: hidden; border-radius: 19px; background: #fff; }
+  .phead { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; font-weight: 800; border-bottom: 1px solid #ecebf5; }
+  .view { position: relative; display: grid; place-items: center; height: 210px; background: #26243c; }
+  .frame { position: relative; width: 190px; height: 104px; border: 3px solid #fff; border-radius: 12px; }
+  .bars { position: absolute; inset: 22px 18px; background: repeating-linear-gradient(90deg, #fff 0 2px, transparent 2px 5px, #fff 5px 9px, transparent 9px 12px); opacity: 0.85; }
+  .laser { position: absolute; left: 8px; right: 8px; top: 50%; height: 2px; background: #ff4d6d; }
+  .hint { position: absolute; bottom: 10px; left: 0; right: 0; color: #d9d6ee; font-size: 11px; font-weight: 700; text-align: center; }
+  .ctrl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 10px; }
+  .hit { margin: 0 10px 8px; }
+  .foot { margin-top: auto; padding: 10px; border-top: 2px solid #eee0c0; }
+  .foot .royal { width: 100%; }
+  .center { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px; text-align: center; }
+  .cap { width: 262px; margin-top: 6px; text-align: center; font-size: 11.5px; font-weight: 700; color: #6e6a86; }
+
+  .modal { max-width: 620px; overflow: hidden; box-shadow: 0 14px 40px rgb(30 20 90 / 0.18); }
+  .mhead { padding: 11px 14px; background: linear-gradient(135deg, #3b1a9e, #5636e8); color: #fff; }
+  .mhead b { display: block; font-size: 15px; }
+  .mhead span { font-size: 11.5px; opacity: 0.9; }
+  .mbody { padding: 12px 14px; }
+  .ext { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; padding: 8px 10px; border: 1px solid #f3d9a4; border-radius: 9px; background: #fdf6e6; color: #6d4700; font-size: 11.5px; font-weight: 700; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .f label { display: block; color: #6e6a86; font-size: 9.5px; font-weight: 700; text-transform: uppercase; }
+  .f div { height: 30px; padding: 5px 8px; overflow: hidden; border: 1px solid #ecebf5; border-radius: 8px; background: #fafafe; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .f div.empty { color: #9a96b0; }
+  .f div.auto { border-color: #f3d9a4; background: #fffaf0; }
+  .wide { grid-column: span 2; }
+  .mfoot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 10px 14px; border-top: 1px solid #ecebf5; }
+  .step { margin: 14px 0 5px; font-weight: 800; }
+  .quick { display: flex; max-width: 520px; padding: 10px 12px; border-color: #f3d9a4; border-left: 5px solid #d9a441; background: #fffaf0; }
+  .badge { display: inline-block; padding: 0 7px; border-radius: 99px; background: #fff1d6; color: #8a5a00; font-size: 10px; font-weight: 800; }
+  .qgrid { display: grid; grid-template-columns: 2fr 1fr 1fr 0fr; gap: 8px; margin: 7px 0; }
+  .qgrid .f div { background: #fff; }
+  .qgrid .f div.auto { background: #fffdf5; }
+  .qgrid .f div.ask { border: 2px solid #5636e8; padding: 4px 7px; }
+  .qbtns { display: flex; justify-content: flex-end; gap: 8px; }
+  .qbtns .btn { height: 30px; }
+  .opt { color: #6e6a86; font-weight: 600; }
+  .hl td { background: #fffaf0; }
+  .price-in { display: inline-block; min-width: 70px; padding: 3px 8px; border: 1px solid #c9bdfb; border-radius: 7px; background: #fff; font-weight: 700; }
+  .link { margin-right: auto; border: 0; color: #3b1a9e; text-decoration: underline; padding-left: 0; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { padding: 6px 10px; border-bottom: 1px solid #ecebf5; text-align: left; vertical-align: top; }
+  th { color: #6e6a86; font-size: 10px; text-transform: uppercase; }
+  .scroll { overflow-x: auto; }
+
+  @media (max-width: 620px) { .grid { grid-template-columns: 1fr 1fr; } .scan { width: 100%; } }
+</style>
+</head>
+<body>
+<svg style="display:none">
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M8 8v8M12 8v8M16 8v8"/></symbol>
+  <symbol id="cam" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+</svg>
+
+<main>
+  <h1>Barcode Scanning Preview</h1>
+  <p class="note">Sample names, prices and numbers. Nothing in your app has changed. On the billing screen, only the Camera button, the status line, the messages the new-item card and the Save popup are new. The rest stays the same.</p>
+
+  <h2>1. USB / Bluetooth scanner</h2>
+  <div class="flow"><span>Open billing</span><i>→</i><span>Scan</span><i>→</i><span>Found automatically</span><i>→</i><span>Added to cart</span><i>→</i><span>Scan next</span></div>
+  <div class="card pad">
+    <div class="row">
+      <div class="box search"><svg><use href="#search"/></svg>Search by product name, SKU or barcode... (F2)</div>
+      <div class="box scan"><svg><use href="#scan"/></svg>Scan barcode (F3)</div>
+      <button class="btn new"><svg><use href="#cam"/></svg>Camera</button>
+    </div>
+    <p class="ready"><span class="dot"></span>Scanner ready — you do not need to click the scan box first.</p>
+  </div>
+
+  <h2>2. Product found</h2>
+  <p class="note">Shows for 3 seconds. It does not stop the next scan.</p>
+  <div class="toast">
+    <div class="thumb">IMAGE</div>
+    <div class="grow">
+      <b>Added: Mango Juice 200 ml</b>
+      <div class="small">8900000000017 · GST 12% · Stock left 23 · In cart: 2</div>
+    </div>
+    <div class="price">₹20.00</div>
+  </div>
+
+  <h2>3. Phone camera</h2>
+  <p class="note">The phone has its own bill. Items scanned on the phone go into the phone's cart, not the computer's cart.</p>
+  <div class="phones">
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="phead">Scan Barcode <button class="btn" style="height:26px">Close ✕</button></div>
+        <div class="view"><div class="frame"><div class="bars"></div><div class="laser"></div></div><p class="hint">Hold the barcode inside the box</p></div>
+        <div class="ctrl"><button class="btn">Torch on</button><button class="btn">Stop camera</button></div>
+        <div class="toast hit"><div class="grow"><b>✓ Mango Juice 200 ml</b><div class="small">Added · In cart: 1</div></div><div class="price">₹20</div></div>
+        <div class="foot"><button class="royal">Done — 3 items · ₹140.00</button></div>
+      </div></div>
+      <p class="cap">Scanning (stays open for the next item)</p>
+    </div>
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="phead">Scan Barcode <button class="btn" style="height:26px">Close ✕</button></div>
+        <div class="center">
+          <svg style="width:38px;height:38px;color:#c42b4a"><use href="#cam"/></svg>
+          <b>Camera permission is off</b>
+          <p class="small">Allow the camera for this site in your browser settings, then try again. You can also type the number below.</p>
+          <div class="box" style="width:100%">Type barcode number</div>
+          <button class="royal" style="width:100%">Try again</button>
+        </div>
+      </div></div>
+      <p class="cap">Permission refused or no camera</p>
+    </div>
+  </div>
+
+  <h2>4. Unknown barcode → goes straight into the bill</h2>
+  <p class="note">No popup. The item is added at once. You only type the price. Saving it as a product is your choice.</p>
+
+  <p class="step">A. Just after the scan (the next scan still works)</p>
+  <div class="card quick">
+    <div class="grow">
+      <b>New item added to bill</b> <span class="badge">NOT SAVED</span>
+      <div class="small">Barcode 8900000000024 · name found on Open Food Facts, please check</div>
+      <div class="qgrid">
+        <div class="f wide"><label>Item name</label><div class="auto">Orange Drink 250 ml</div></div>
+        <div class="f"><label>Price *</label><div class="ask">₹ </div></div>
+        <div class="f"><label>GST %</label><div>0 ▾</div></div>
+      </div>
+      <div class="qbtns"><button class="btn">Remove</button><button class="btn">Save to Products <span class="opt">(if you want)</span></button></div>
+    </div>
+  </div>
+
+  <p class="step">B. In the cart and at checkout</p>
+  <div class="card scroll">
+    <table>
+      <tr><th>Item</th><th>Qty</th><th>Price</th><th>GST</th><th></th></tr>
+      <tr><td><b>Mango Juice 200 ml</b></td><td>2</td><td>₹20.00</td><td>12%</td><td></td></tr>
+      <tr class="hl"><td><b>Orange Drink 250 ml</b> <span class="badge">NOT SAVED</span><div class="small">8900000000024</div></td><td>1</td><td><span class="price-in">₹ 25</span></td><td>0% ▾</td><td><button class="btn" style="height:28px">Save</button></td></tr>
+    </table>
+    <p class="pad small">The bill cannot be completed until every new item has a price.</p>
+  </div>
+
+  <p class="step">C. Only if you press “Save to Products”</p>
+  <div class="card modal">
+    <div class="mhead"><b>Save to Products</b><span>Barcode 8900000000024 · the item stays on this bill</span></div>
+    <div class="mbody">
+      <div class="grid">
+        <div class="f wide"><label>Product name *</label><div>Orange Drink 250 ml</div></div>
+        <div class="f"><label>Brand</label><div class="auto">Sample Brand</div></div>
+        <div class="f"><label>SKU</label><div class="empty">Auto if empty</div></div>
+        <div class="f"><label>Category *</label><div class="empty">Choose ▾</div></div>
+        <div class="f"><label>Unit *</label><div>Piece ▾</div></div>
+        <div class="f"><label>Purchase price *</label><div class="empty">₹</div></div>
+        <div class="f"><label>Selling price *</label><div>₹ 25</div></div>
+        <div class="f"><label>GST % *</label><div>0 ▾</div></div>
+        <div class="f"><label>Stock you have now *</label><div class="empty">At least 1 (on this bill)</div></div>
+        <div class="f wide"><label>Warehouse</label><div>Same as billing warehouse</div></div>
+        <div class="f"><label>Batch number</label><div class="empty">Optional</div></div>
+        <div class="f"><label>Expiry date</label><div class="empty">Optional</div></div>
+        <div class="f"><label>Pack size</label><div>1</div></div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn link">This is a product I already have</button>
+      <button class="btn">Cancel</button>
+      <button class="royal">Save Product</button>
+    </div>
+  </div>
+
+  <div class="card scroll" style="margin-top:10px">
+    <table>
+      <tr><th></th><th>You do not save</th><th>You save</th></tr>
+      <tr><td>On this bill and receipt</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>In sales total</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>In Products page</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Stock counted</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Profit report</td><td>No cost known</td><td>Correct</td></tr>
+      <tr><td>Next scan of this barcode</td><td>Type price again</td><td>Added automatically</td></tr>
+    </table>
+  </div>
+
+  <h2>5. More than one barcode (Products page → Edit)</h2>
+  <div class="card new scroll">
+    <table>
+      <tr><th>Barcode number</th><th>Type</th><th>Pack size</th><th>Main</th><th></th></tr>
+      <tr><td>8900000000017</td><td>EAN-13</td><td>1</td><td>★</td><td></td></tr>
+      <tr><td>BOX-MANGO-24</td><td>Code 128</td><td>24 (adds 24 pieces)</td><td></td><td>Remove</td></tr>
+      <tr><td colspan="5" style="color:#3b1a9e;font-weight:700">+ Add barcode</td></tr>
+    </table>
+  </div>
+
+  <h2>6. Messages when something is wrong</h2>
+  <div class="card scroll">
+    <table>
+      <tr><th>Situation</th><th>What the cashier sees</th></tr>
+      <tr><td>Bad read</td><td>“Barcode not read correctly. Scan again.” (nothing added)</td></tr>
+      <tr><td>Not enough stock</td><td>“Only 3 Piece left in Main Warehouse.”</td></tr>
+      <tr><td>Product is inactive</td><td>“Mango Juice is inactive. It cannot be billed.”</td></tr>
+      <tr><td>Cannot reach database</td><td>“Could not check this barcode.” + Retry (nothing added)</td></tr>
+      <tr><td>Internet lookup fails or is slow</td><td>The item is already in the bill. You type the name if you want.</td></tr>
+      <tr><td>Number already used</td><td>“This barcode already belongs to Mango Juice 200 ml.”</td></tr>
+      <tr><td>Cashier cannot add products</td><td>The item is billed as usual. The Save button is not shown.</td></tr>
+    </table>
+  </div>
+</main>
+</body>
+</html>

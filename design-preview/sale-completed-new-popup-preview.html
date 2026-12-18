@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>New Sale Completed Popup</title>
+<style>
+:root{--brand:#5636e8;--royal:#3b1a9e;--lav:#f3f0ff;--ok:#0e9f6e;--ok-dark:#087a54;--warn:#b45309;--text:#16132e;--muted:#5f5b7a;--line:#e7e4f6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);background:#f8f8fc;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid #a996ff;outline-offset:2px}
+button:disabled{cursor:not-allowed;opacity:.45}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.bar{position:fixed;top:8px;left:8px;z-index:5;display:flex;flex-direction:column;gap:3px;background:#1b1838;color:#c9c6e8;border-radius:12px;padding:8px;font-size:11px}
+.bar button{color:#cfc2ff;font-weight:700;padding:3px 10px;border-radius:99px;text-align:left}
+.bar button.on{background:var(--brand);color:#fff}
+.backdrop{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:radial-gradient(circle at 50% 30%,rgba(59,26,158,.55),rgba(14,10,38,.78))}
+
+.popup{position:relative;width:100%;max-width:540px;max-height:90vh;overflow-y:auto;background:#fff;border-radius:22px;box-shadow:0 30px 80px rgba(10,6,40,.45),0 0 0 1px rgba(255,255,255,.4);padding:20px 24px 14px;animation:rise .35s cubic-bezier(.2,.8,.3,1) both}
+.popup:before{content:"";position:absolute;left:0;right:0;top:0;height:130px;border-radius:22px 22px 0 0;background:radial-gradient(60% 100% at 50% 0,rgba(14,159,110,.14),transparent 70%),linear-gradient(180deg,var(--lav),#fff);pointer-events:none}
+.popup>*{position:relative}
+.x{position:absolute!important;top:12px;right:12px;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--muted);z-index:1}
+.x:hover{background:#fff}
+
+.head{text-align:center}
+.icon{position:relative;width:52px;height:52px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;background:var(--ok);color:#fff;box-shadow:0 8px 20px rgba(14,159,110,.35);animation:pop .45s .1s cubic-bezier(.2,1.6,.4,1) both}
+.icon:after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--ok);animation:ring .9s .35s ease-out both}
+.icon path{stroke-width:3.2;stroke-dasharray:28;stroke-dashoffset:28;animation:draw .4s .35s ease-out forwards}
+h1{font-size:22px;font-weight:800;letter-spacing:.04em;color:var(--royal)}
+.status{font-size:14px;font-weight:700;color:var(--ok-dark)}
+.sub{font-size:12.5px;color:var(--muted)}
+.warn .icon{background:#d97706;box-shadow:0 8px 20px rgba(217,119,6,.35)}
+.warn .icon:after{border-color:#d97706}
+.warn .status{color:var(--warn)}
+
+.card{margin-top:12px;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 6px 18px rgba(60,40,140,.08)}
+.ref{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 12px;padding:9px 16px;background:var(--lav)}
+.ref b{font-size:17px;color:var(--royal);letter-spacing:.02em}
+.ref span{font-size:12.5px;color:var(--muted);font-weight:600}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:9px 16px;padding:11px 16px}
+dt{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+dd{font-size:14px;font-weight:700;overflow-wrap:anywhere;min-width:0}
+dd small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
+.wide{grid-column:1/-1}
+.pill{display:inline-flex;align-items:center;gap:6px;color:var(--ok-dark)}
+.pill:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.due{color:var(--warn)}
+.total{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 18px;background:linear-gradient(120deg,var(--royal),var(--brand));color:#fff}
+.total span{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.9}
+.total b{font-size:30px;font-weight:800;line-height:1.1;white-space:nowrap}
+
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btn{height:42px;border-radius:12px;font-weight:800;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.primary{grid-column:1/-1;height:48px;font-size:15px;letter-spacing:.04em;background:var(--brand);color:#fff;box-shadow:0 10px 22px rgba(86,54,232,.35)}
+.primary:hover{background:#4627d4}
+.second{border:1.5px solid #d6cdfb;color:var(--royal);background:#fff}
+.second:not(:disabled):hover{background:var(--lav);border-color:var(--brand)}
+.third{grid-column:1/-1;height:38px;color:var(--muted);background:#f6f5fb}
+.third:hover{background:#ece9f8;color:var(--text)}
+.keys{margin-top:7px;text-align:center;font-size:11px;color:#8984a6}
+
+.after{display:none;color:#fff;text-align:center;font-weight:700}
+.after button{margin-top:10px;border:1px solid #fff;border-radius:9px;padding:7px 14px;color:#fff}
+.toast{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;background:#16132e;color:#fff;border-radius:10px;padding:9px 14px;font-size:12.5px;display:none;width:max-content;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}
+@keyframes ring{from{transform:scale(1);opacity:.7}to{transform:scale(1.7);opacity:0}}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+/* Short screens: tighter spacing, same readable text */
+@media (max-height:650px){
+  .popup{padding:12px 22px 10px}
+  .head{display:grid;grid-template-columns:48px auto;column-gap:14px;justify-content:center;align-items:center;text-align:left}
+  .icon{grid-row:1/4;width:48px;height:48px;margin:0}
+  h1{font-size:19px}
+  .card{margin-top:9px}
+  .ref{padding:6px 16px}
+  dl{padding:8px 16px;gap:6px 16px}
+  .total{padding:7px 18px}
+  .total b{font-size:26px}
+  .actions{margin-top:9px;gap:7px}
+  .btn{height:36px}.primary{height:42px}.third{height:32px}
+  .keys{display:none}
+}
+@media (max-width:480px){
+  .bar{flex-direction:row;right:8px;overflow-x:auto}
+  .backdrop{padding:52px 10px 10px}
+  .popup{padding:16px 14px 12px}
+  .head{display:block;text-align:center}.icon{margin:0 auto 8px}
+  .actions{grid-template-columns:1fr}
+  .total b{font-size:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  .popup,.icon,.icon:after,.icon path{animation:none}
+  .icon path{stroke-dashoffset:0}.icon:after{display:none}
+}
+</style>
+</head>
+<body>
+<div class="bar">Sample data
+  <button class="on" data-view="cash">Cash</button>
+  <button data-view="split">Split</button>
+  <button data-view="credit">Credit</button>
+  <button data-view="offline">Offline</button>
+</div>
+
+<div class="backdrop">
+  <div class="popup" id="popup" role="dialog" aria-modal="true" aria-labelledby="title"></div>
+  <div class="after" id="after">Popup closed. POS is on product selection with an empty cart.<br><button id="again">Show popup again</button></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const icon = d => `<svg width="17" height="17" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
+const printIcon = 'M7 8V3h10v5M7 17H4v-7h16v7h-3M7 14h10v7H7z', downIcon = 'M12 4v11m-5-5l5 5 5-5M5 20h14', eyeIcon = 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7zm10 3a3 3 0 100-6 3 3 0 000 6z', plusIcon = 'M12 5v14M5 12h14';
+const views = {
+  cash:   {no:'INV-00042', customer:'Walk-in Customer', phone:'', mode:'Cash', detail:'', status:'Paid', title:'Payment Successful', msg:'The invoice is saved and stock is updated.'},
+  split:  {no:'INV-00043', customer:'sabha', phone:'9597595892', mode:'Split', detail:'Cash ₹50,000 + UPI ₹99,160', status:'Paid', title:'Payment Successful', msg:'The invoice is saved and stock is updated.'},
+  credit: {no:'INV-00044', customer:'sabha', phone:'9597595892', mode:'Credit', detail:'', status:'Payment due', title:'Credit Sale Recorded', msg:'The amount is added to the customer’s due balance.', warn:true},
+  offline:{no:'OFFLINE-3F9A21BC', customer:'Walk-in Customer', phone:'', mode:'Cash', detail:'', status:'Waiting to sync', title:'Saved On This Computer', msg:'It will be sent to the server when you are back online.', warn:true, offline:true}
+};
+let view = 'cash', timer, open = true;
+
+function render(){
+  const v = views[view];
+  $('popup').classList.toggle('warn', !!v.warn);
+  $('popup').innerHTML = `
+    <button class="x" data-act="new" aria-label="Close">${icon('M6 6l12 12M18 6L6 18')}</button>
+    <div class="head">
+      <div class="icon"><svg width="26" height="26" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>
+      <h1 id="title">SALE COMPLETED!</h1>
+      <p class="status">${v.title}</p>
+      <p class="sub">${v.msg}</p>
+    </div>
+    <div class="card">
+      <div class="ref"><b>${v.no}</b><span>30 Nov 2026 · 08:45 PM</span></div>
+      <dl>
+        <div class="wide"><dt>Customer</dt><dd>${v.customer}${v.phone ? ' · ' + v.phone : ''}</dd></div>
+        <div><dt>Products</dt><dd>2</dd></div>
+        <div><dt>Total quantity</dt><dd>3</dd></div>
+        <div><dt>Payment method</dt><dd>${v.mode}${v.detail ? `<small>${v.detail}</small>` : ''}</dd></div>
+        <div><dt>Payment status</dt><dd><span class="pill ${v.warn ? 'due' : ''}">${v.status}</span></dd></div>
+      </dl>
+      <div class="total"><span>Grand total</span><b>₹1,49,160.00</b></div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" data-act="print" id="print">${icon(printIcon)}PRINT INVOICE</button>
+      <button class="btn second" data-act="pdf" ${v.offline ? 'disabled' : ''}>${icon(downIcon)}Download PDF</button>
+      <button class="btn second" data-act="view" ${v.offline ? 'disabled' : ''}>${icon(eyeIcon)}View Invoice</button>
+      <button class="btn third" data-act="new">${icon(plusIcon)}New Sale</button>
+    </div>
+    <p class="keys">Enter / P: Print · D: Download · Esc: New Sale</p>`;
+  $('print').focus();
+}
+const messages = {
+  print: 'Opens the print box here, in the same tab. No new sale is made.',
+  pdf: 'Opens the print box; choose "Save as PDF". The file is named after the invoice.',
+  view: 'Opens your current invoice page for this sale.'
+};
+function toast(m){ $('toast').textContent = 'Preview: ' + m; $('toast').style.display = 'block'; clearTimeout(timer); timer = setTimeout(() => $('toast').style.display = 'none', 3000); }
+function show(value){ open = value; $('popup').style.display = value ? '' : 'none'; $('after').style.display = value ? 'none' : 'block'; if(value) render(); }
+function act(name){
+  if(name === 'new') return show(false);
+  if(open && !(views[view].offline && name !== 'print')) toast(messages[name]);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.view){ view = b.dataset.view; document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x === b)); show(true); }
+  if(b.dataset.act) act(b.dataset.act);
+  if(b.id === 'again') show(true);
+});
+addEventListener('keydown', e => {
+  if(!open || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(e.key === 'Escape') act('new');
+  if(e.key.toLowerCase() === 'p') act('print');
+  if(e.key.toLowerCase() === 'd') act('pdf');
+});
+render();
+</script>
+</body>
+</html>

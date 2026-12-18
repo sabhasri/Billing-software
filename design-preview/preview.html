@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BillMaster Design Preview</title>
+<style>
+  :root{--brand:#4B2EE6;--brand-soft:#F1EFFD;--brand-tint:#F6F5FE;--ink:#0f172a;--text:#334155;--muted:#94a3b8;--line:#e2e8f0;--faint:#f8fafc}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#e5e7eb;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--text);font-size:12px}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:none}
+  .picker{background:#111827;color:#e5e7eb;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .picker b{margin-right:6px}
+  .picker button{border:1px solid #4b5563;border-radius:999px;padding:5px 12px;color:#e5e7eb}
+  .picker button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+  .used{background:#fffbeb;color:#92400e;padding:7px 14px;border-bottom:1px solid #fde68a}
+  #stage{overflow:hidden}
+  #app{width:1280px;height:760px;display:flex;background:#fff;transform-origin:top left}
+  aside.nav{width:220px;border-right:1px solid var(--line);display:flex;flex-direction:column}
+  .brand{height:60px;display:flex;gap:10px;align-items:center;padding:0 14px;border-bottom:1px solid var(--line)}
+  .logo{width:34px;height:34px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center}
+  .brand strong{display:block;color:var(--ink);font-size:14px}
+  .brand span,.sub{color:var(--muted);font-size:11px}
+  .find{margin:10px;background:var(--faint);border-radius:8px;padding:8px 10px;color:var(--muted);display:flex;gap:8px;align-items:center}
+  .nav a{display:flex;gap:10px;align-items:center;padding:7px 10px;margin:0 10px 2px;border-radius:8px;font-weight:600;color:#475569;cursor:pointer}
+  .nav a.on{background:var(--brand-soft);color:var(--brand)}
+  .others{margin:8px 10px 6px;padding:10px 10px 0;border-top:1px solid var(--line);font-size:10px;font-weight:700;color:var(--muted)}
+  main{flex:1;min-width:0;display:flex;flex-direction:column}
+  header{height:60px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+  .search{background:var(--faint);border-radius:8px;padding:8px 12px;width:320px;color:var(--muted);display:flex;gap:8px;align-items:center}
+  .who{display:flex;gap:16px;align-items:center;font-weight:700;color:var(--ink)}
+  .avatar{width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center}
+  .titlebar{display:flex;justify-content:space-between;align-items:center;padding:11px 20px;border-bottom:1px solid var(--line)}
+  .titlebar h1{font-size:17px;color:var(--ink)}
+  .actions{display:flex;gap:8px;align-items:center}
+  .btn{display:inline-flex;gap:6px;align-items:center;border-radius:8px;padding:8px 14px;font-weight:700}
+  .primary{background:var(--brand);color:#fff}
+  .plain{border:1px solid var(--line);background:#fff}
+  .tabs{display:flex;gap:4px;padding:0 20px;border-bottom:1px solid var(--line)}
+  .tabs span{padding:10px 14px;font-weight:700;color:#64748b;border-bottom:2px solid transparent}
+  .tabs span.on{color:var(--brand);border-color:var(--brand)}
+  .body{flex:1;overflow:auto;padding:14px 20px;background:#fff}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+  .card{border:1px solid #f1f5f9;border-radius:12px;box-shadow:0 1px 3px rgba(15,23,42,.07);background:#fff}
+  .stat{padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
+  .label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase}
+  .value{font-size:19px;font-weight:800;color:var(--ink);margin-top:3px}
+  .ico{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand)}
+  .ico.g{background:#ecfdf5;color:#059669}.ico.a{background:#fffbeb;color:#d97706}.ico.r{background:#fff1f2;color:#e11d48}
+  .filters{display:flex;gap:8px;margin-bottom:12px}
+  .field{background:var(--faint);border:0;border-radius:8px;padding:9px 12px;color:var(--muted);display:flex;gap:8px;align-items:center}
+  .grow{flex:1}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-size:10px;text-transform:uppercase;color:var(--muted);padding:9px 12px;border-bottom:1px solid var(--line)}
+  td{padding:10px 12px;border-bottom:1px solid #f1f5f9}
+  td strong{color:var(--ink);display:block}
+  .num{text-align:right}
+  .chip{display:inline-block;border-radius:999px;padding:2px 9px;font-size:10px;font-weight:700;background:#ecfdf5;color:#047857}
+  .chip.a{background:#fffbeb;color:#b45309}.chip.r{background:#fff1f2;color:#be123c}
+  .thumb{width:32px;height:32px;border-radius:8px;border:1px solid #f1f5f9;display:grid;place-items:center;color:var(--muted)}
+  .pager{display:flex;justify-content:space-between;padding:10px 12px;color:var(--muted)}
+  .split{display:flex;gap:12px;align-items:flex-start}
+  .rail{width:96px;display:flex;flex-direction:column;gap:8px;padding:10px;border-right:1px solid var(--line);overflow:auto}
+  .rail div{border:1px solid #f1f5f9;border-radius:8px;padding:9px 4px;text-align:center;font-size:10px;font-weight:700;color:#475569;display:flex;flex-direction:column;gap:4px;align-items:center}
+  .rail div.on{border-color:var(--brand);background:var(--brand-tint);color:var(--brand)}
+  .form{padding:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .form label{display:block;font-size:11px;font-weight:600;color:#64748b}
+  .form .field{margin-top:4px;color:var(--ink)}
+  h3{font-size:11px;text-transform:uppercase;color:var(--ink);padding:12px 14px;border-bottom:1px solid #f1f5f9}
+  .bars{height:190px;display:flex;align-items:flex-end;gap:14px;padding:16px}
+  .bars div{flex:1;text-align:center;color:var(--muted);font-size:10px}
+  .bars i{display:block;background:var(--brand);border-radius:6px 6px 0 0;margin-bottom:6px}
+  .row{display:flex;justify-content:space-between;padding:9px 14px;border-bottom:1px solid #f8fafc}
+  .overlay{position:absolute;inset:0;background:rgba(15,23,42,.45);display:grid;place-items:center}
+  .modal{width:620px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .modal .foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+  svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+</style>
+</head>
+<body>
+<div class="picker" id="picker"><b>PREVIEW ONLY — choose a page type:</b></div>
+<div class="used" id="used"></div>
+<div id="stage"><div id="app">
+  <aside class="nav" id="nav"></aside>
+  <main style="position:relative">
+    <header>
+      <div class="search" id="search"></div>
+      <div class="who"><span>05:56:42 PM</span><span id="bell"></span><span class="avatar">AU</span><span>Admin User</span></div>
+    </header>
+    <div id="page" style="flex:1;min-height:0;display:flex;flex-direction:column"></div>
+  </main>
+</div></div>
+
+<script>
+const P={grid:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',receipt:'M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6',box:'M12 3l8 4v10l-8 4-8-4V7zM4 7l8 4 8-4M12 11v10',users:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M17 4a4 4 0 010 7M19 15a6 6 0 013 6',truck:'M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',gear:'M12 15a3 3 0 100-6 3 3 0 000 6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',search:'M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-5-5',bell:'M6 9a6 6 0 0112 0c0 6 3 7 3 7H3s3-1 3-7M10 20a2 2 0 004 0',plus:'M12 5v14M5 12h14',down:'M12 4v12M7 11l5 5 5-5M5 20h14',alert:'M12 3l10 18H2zM12 9v5M12 18h.01',cash:'M3 6h18v12H3zM12 15a3 3 0 100-6 3 3 0 000 6z',store:'M4 10v10h16V10M3 10l2-6h14l2 6zM9 20v-6h6v6',shield:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',edit:'M4 20h4L19 9l-4-4L4 16zM13 7l4 4'};
+const i=n=>`<svg viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
+const chip=(t,c='')=>`<span class="chip ${c}">${t}</span>`;
+const btn=(t,ic,c='plain')=>`<button class="btn ${c}">${ic?i(ic):''}${t}</button>`;
+const bar=(t,s,a='')=>`<div class="titlebar"><div><h1>${t}</h1><p class="sub">${s}</p></div><div class="actions">${a}</div></div>`;
+const stats=a=>`<div class="stats">${a.map(([l,v,ic,c])=>`<div class="card stat"><div><div class="label">${l}</div><div class="value">${v}</div></div><span class="ico ${c||''}">${i(ic)}</span></div>`).join('')}</div>`;
+const table=(h,r)=>`<table><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.map(c=>`<tr>${c.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+const acts=`<span style="display:flex;gap:10px;color:#94a3b8">${i('edit')}</span>`;
+const box=ph=>`<span class="field grow">${i('search')}${ph}</span>`;
+const sel=t=>`<span class="field">${t} ▾</span>`;
+
+const productRows=[['Sample Phone A','PHN-001','Electronics','₹62,000.00','15',chip('Active')],['Sample Console','CON-002','Electronics','₹69,999.00','203',chip('Active')],['Sample Bike','VEH-003','Vehicle','₹2,50,000.00','35',chip('Active')],['Sample Charger','ACC-004','Electronics','₹200.00','5',chip('Low stock','a')],['Sample TV 43"','TV-005','Electronics','₹5,999.00','0',chip('Out of stock','r')]]
+  .map(([n,s,c,p,q,st])=>[`<span class="thumb">${i('box')}</span>`,`<strong>${n}</strong><span class="sub">SKU: ${s}</span>`,c,`<strong class="num">${p}</strong>`,q,st,acts]);
+const listTable=()=>`<div class="card">${table(['Image','Product & SKU','Category','<div class="num">Price</div>','Stock','Status','Actions'],productRows)}<div class="pager"><span>Showing 5 of 5</span><span>‹ Previous &nbsp; Page 1 &nbsp; Next ›</span></div></div>`;
+const listPage=()=>bar('Products','Manage SKUs, barcodes, pricing and stock',btn('Import CSV','down')+btn('Export CSV','down')+btn('New Product','plus','primary'))
+  +`<div class="body">${stats([['Total products','5','box'],['Stock value','₹94,30,550','cash','g'],['Low stock','1','alert','a'],['Out of stock','1','alert','r']])}<div class="filters">${box('Search name, SKU, barcode...')}${sel('Category')}${sel('Warehouse')}${sel('Status')}</div>${listTable()}</div>`;
+
+const PAGES={
+ Dashboard:{used:'Dashboard.',nav:'Dashboard',html:()=>bar('Dashboard','Welcome back, Admin User',btn('Refresh','')+btn('New Bill','plus','primary'))
+  +`<div class="body">${stats([["Today's sales",'₹3,75,240','cash'],['Products','6','box','g'],['Customers','6','users','a'],['Low stock','1','alert','r']])}
+  <div class="split"><div class="card grow"><h3>Sales — last 7 days</h3><div class="bars">${[['Wed',40],['Thu',65],['Fri',50],['Sat',95],['Sun',150],['Mon',90],['Tue',120]].map(([d,h])=>`<div><i style="height:${h}px"></i>${d}</div>`).join('')}</div></div>
+  <div class="card" style="width:300px"><h3>Low stock alerts</h3><div class="row"><span>Sample Charger</span>${chip('5 left','a')}</div><div class="row"><span>Sample TV 43"</span>${chip('0 left','r')}</div><h3>Stock by category</h3><div class="row"><span>Electronics</span><b>518</b></div><div class="row"><span>Vehicle</span><b>35</b></div></div></div>
+  <div class="card" style="margin-top:12px"><h3>Recent invoices</h3>${table(['Invoice','Customer','Method','<div class="num">Total</div>'],[['<strong>INV-1003</strong>','Walk-in Customer',chip('Cash'),'<strong class="num">₹2,19,480.00</strong>'],['<strong>INV-1002</strong>','Walk-in Customer',chip('Cash'),'<strong class="num">₹73,160.00</strong>']])}</div></div>`},
+ 'List page':{used:'Products, Categories, Warehouses, Customers, Customer Groups, Suppliers, Sales Returns, Inventory pages, Accounting pages, Login Activity, Audit Logs.',nav:'Products',html:listPage},
+ 'Page with tabs':{used:'Employees (Employees, Attendance, Salary, Payroll) and Purchases (Orders, GRN, Invoices, Returns, Payments).',nav:'Employees',html:()=>bar('Employees','Staff directory, attendance, salary and payroll',btn('Add New Employee','plus','primary'))
+  +`<div class="tabs"><span class="on">Employees</span><span>Attendance</span><span>Salary Structure</span><span>Payroll</span></div><div class="body">${stats([['Total staff','4','users'],['Active','4','users','g'],['Inactive','0','users','a'],['Departments','1','store']])}<div class="filters">${box('Search ID, name, mobile...')}${sel('All Departments')}${sel('All Stores')}${sel('All Statuses')}</div>
+  <div class="card">${table(['Employee','Department','Role','Store','Status','Actions'],[['Person One','EMP-001','Manager'],['Person Two','EMP-002','Admin'],['Person Three','EMP-003','Inventory Staff'],['Person Four','EMP-004','Manager']].map(([n,c,r])=>[`<strong>${n}</strong><span class="sub">${c}</span>`,'Sales',r,'Main Store',chip('Active'),acts]))}</div></div>`},
+ Settings:{used:'Settings and Roles & Permissions. The side buttons look like the category buttons on the billing screen.',nav:'Settings',html:()=>bar('Settings','Store profile, invoices, warehouses, users and backups',btn('Save All Changes','','primary'))
+  +`<div style="flex:1;display:flex;min-height:0"><div class="rail">${[['Store','store'],['Invoice','receipt'],['Warehouse','box'],['Users','users'],['Roles','shield'],['Security','shield'],['Backup','down'],['Alerts','bell'],['Payroll','cash']].map(([t,ic],k)=>`<div class="${k?'':'on'}">${i(ic)}${t}</div>`).join('')}</div>
+  <div class="body grow"><div class="card"><h3>Store information</h3><div class="form">${[['Store name','Sample Store'],['Business type','Services ▾'],['Phone','+91 00000 00000'],['GSTIN','00AAAAA0000A0Z0'],['PAN','AAAAA0000A'],['Email','store@example.com'],['Currency','INR (₹) ▾'],['Time zone','IST ▾'],['Financial year','April – March ▾']].map(([l,v])=>`<label>${l}<div class="field">${v}</div></label>`).join('')}</div></div></div></div>`},
+ Reports:{used:'Reports & Analytics, Inventory Report, Purchase Analytics.',nav:'Reports & Analytics',html:()=>bar('Reports & Analytics','Sales, stock, tax and profit',sel('This Month')+btn('Export','down','primary'))
+  +`<div class="tabs"><span class="on">Sales</span><span>Inventory</span><span>GST</span><span>Profit & Loss</span></div><div class="body">${stats([['Revenue','₹8,40,000','cash'],['Bills','48','receipt','g'],['Average bill','₹17,500','chart','a'],['Returns','2','alert','r']])}
+  <div class="card"><h3>Revenue by week</h3><div class="bars">${[['Week 1',80],['Week 2',130],['Week 3',105],['Week 4',160]].map(([d,h])=>`<div><i style="height:${h}px"></i>${d}</div>`).join('')}</div></div>
+  <div class="card" style="margin-top:12px">${table(['Product','Qty sold','<div class="num">Revenue</div>'],[['<strong>Sample Phone A</strong>','8','<div class="num">₹4,96,000</div>'],['<strong>Sample Console</strong>','3','<div class="num">₹2,09,997</div>']])}</div></div>`},
+ 'Add / Edit popup':{used:'Every add and edit popup: new product, customer, supplier, employee and so on.',nav:'Products',html:()=>listPage()+`<div class="overlay"><div class="modal"><div class="titlebar"><div><h1>New Product</h1><p class="sub">Fields marked * are required</p></div><span>✕</span></div><div class="form">${[['Product name *','Enter name'],['SKU *','Auto'],['Category *','Select ▾'],['Purchase price','₹0'],['Selling price *','₹0'],['GST rate','18% ▾'],['Opening stock','0'],['Minimum stock','5'],['Unit','Piece ▾']].map(([l,v])=>`<label>${l}<div class="field">${v}</div></label>`).join('')}</div><div class="foot">${btn('Cancel','')}${btn('Save Product','','primary')}</div></div></div>`}
+};
+
+const NAV=[['Dashboard','grid'],['POS Billing','receipt'],['Products','box'],['Categories','grid'],['Inventory','box'],['Warehouses','store'],['Customers','users'],['Employees','users'],['Suppliers','truck'],['Reports & Analytics','chart'],null,['Audit Logs','receipt'],['Roles & Permissions','shield'],['Settings','gear']];
+const LINK={Dashboard:'Dashboard',Products:'List page',Customers:'List page',Categories:'List page',Employees:'Page with tabs',Settings:'Settings','Reports & Analytics':'Reports'};
+document.getElementById('search').innerHTML=i('search')+'Search anything...';
+document.getElementById('bell').innerHTML=i('bell');
+
+function show(name){
+  const page=PAGES[name];
+  document.getElementById('page').innerHTML=page.html();
+  document.getElementById('used').innerHTML=`<b>This design will be used on:</b> ${page.used}`;
+  document.getElementById('nav').innerHTML=`<div class="brand"><span class="logo">${i('receipt')}</span><div><strong>Sample Store</strong><span>Services</span></div></div><div class="find">${i('search')}Find menu...</div>`
+    +NAV.map(n=>n?`<a class="${n[0]===page.nav?'on':''}" data-go="${LINK[n[0]]||''}">${i(n[1])}${n[0]}</a>`:'<div class="others">OTHERS</div>').join('');
+  document.querySelectorAll('#picker button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===name));
+  location.hash=encodeURIComponent(name);
+}
+Object.keys(PAGES).forEach(name=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>show(name);document.getElementById('picker').appendChild(b)});
+document.getElementById('nav').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.dataset.go)show(a.dataset.go)});
+function fit(){const s=Math.min(1,document.documentElement.clientWidth/1280);document.getElementById('app').style.transform=`scale(${s})`;document.getElementById('stage').style.height=760*s+'px'}
+addEventListener('resize',fit);
+const start=decodeURIComponent(location.hash.slice(1));
+show(PAGES[start]?start:'Dashboard');fit();
+</script>
+</body>
+</html>

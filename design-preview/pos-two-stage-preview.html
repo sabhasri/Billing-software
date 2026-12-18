@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BillMaster Two-Step Billing Preview</title>
+<style>
+:root{--brand:#5636E8;--royal:#3B1A9E;--lav:#F3F0FF;--gold:#D9BC82;--gold-soft:#EEE0C0;--page:#F8F8FC;--text:#1B1838;--muted:#6E6A86;--line:#ECEBF5;--ok:#0E7A57;--warn:#9A5B08;--bad:#C42B4A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);background:var(--page);overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:disabled{cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+svg.i{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{display:flex;height:100vh}
+aside{width:216px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;flex:none}
+.brand{height:62px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line)}
+.logo{width:34px;height:34px;border-radius:8px;background:var(--brand);color:#fff;display:grid;place-items:center}
+.brand b{display:block;font-size:14px}.brand span{display:block;font-size:11px;color:var(--muted)}
+nav{flex:1;min-height:0;overflow-y:auto;padding:8px 10px}
+nav div{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:8px;font-size:12.5px;font-weight:500;color:#3F3D5C}
+nav div.on{background:var(--lav);color:var(--brand);font-weight:700}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+header{height:62px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 18px;flex:none}
+.search{display:flex;align-items:center;gap:9px;background:#F8F7FE;border-radius:9px;padding:8px 12px;width:340px;color:var(--muted)}
+.av{width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:700;font-size:11px}
+
+.stage{flex:1;min-height:0;display:none;flex-direction:column}
+.stage.on{display:flex}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);flex:none}
+.top h1{font-size:17px;line-height:1.2}
+.steps{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;color:var(--muted)}
+.steps b{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--gold);color:var(--royal);margin-right:4px;font-size:10px}
+.steps .cur{color:var(--royal)}.steps .cur b{background:var(--royal);border-color:var(--royal);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:8px;padding:3px 9px;background:#fff}
+.chip small{display:block;font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.chip span{font-size:11px;font-weight:700}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:12px;white-space:nowrap}
+.btn:hover:not(:disabled){background:var(--lav)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover:not(:disabled){background:#4627D4}
+.btn.royal{background:linear-gradient(135deg,var(--royal),var(--brand));border-color:var(--royal);color:#fff;box-shadow:inset 0 0 0 1px rgba(217,188,130,.55)}
+.btn.royal:hover:not(:disabled){filter:brightness(1.1);background:linear-gradient(135deg,var(--royal),var(--brand))}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.42}
+.card{background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:0 3px 10px rgba(60,40,140,.06)}
+
+/* step 1 */
+.tools{padding:9px 14px 0;display:flex;flex-direction:column;gap:7px;flex:none}
+.scan{display:flex;gap:8px}
+.box{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:0 12px;height:36px;color:var(--muted);min-width:0}
+.box input{border:0;outline:0;background:transparent;width:100%;color:var(--text)}
+.cats{display:flex;gap:6px;flex-wrap:wrap}
+.cats button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 13px;font-weight:700;font-size:11.5px}
+.cats button.on{background:var(--royal);border-color:var(--royal);color:#fff;box-shadow:inset 0 0 0 1px rgba(217,188,130,.6)}
+.grid{flex:1;min-height:0;overflow-y:auto;padding:10px 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-content:start}
+.prod{display:flex;flex-direction:column;gap:6px;padding:10px;background:#fff;border:1px solid var(--gold-soft);border-radius:12px;box-shadow:0 3px 10px rgba(60,40,140,.06);transition:border-color .15s,box-shadow .15s}
+.prod:hover{border-color:var(--gold);box-shadow:0 8px 18px rgba(60,40,140,.12)}
+.prod .head{display:flex;gap:9px;min-width:0}
+.pic{width:62px;height:62px;border-radius:9px;background:var(--lav);display:grid;place-items:center;color:var(--brand);flex:none}
+.pic svg.i{width:26px;height:26px;stroke-width:1.5}
+.prod .info{min-width:0;flex:1}
+.prod b.name{display:block;font-size:12.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sku{display:block;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.price{display:block;font-size:15px;font-weight:800;color:var(--royal);margin-top:3px}
+.stock{font-size:10px;font-weight:700;border-radius:99px;padding:1px 8px;background:#E6F6EE;color:var(--ok);white-space:nowrap}
+.stock.low{background:#FDF0D8;color:var(--warn)}.stock.out{background:#FDE5EA;color:var(--bad)}
+.foot{display:flex;align-items:center;gap:6px}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;background:#fff}
+.qty button{width:24px;height:26px;font-weight:800}
+.qty span{min-width:20px;text-align:center;font-weight:800;font-size:12px}
+.prod .btn{height:28px;flex:1;padding:0 6px}
+.prod.off{opacity:.6}
+.cartbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 14px;background:#fff;border-top:2px solid var(--gold-soft);flex:none}
+.sums{display:flex;gap:22px}
+.sums small{display:block;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.sums b{font-size:16px}.sums .money b{color:var(--royal)}
+
+/* step 2 */
+.checkout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:10px;padding:10px 14px}
+.col{display:flex;flex-direction:column;gap:9px;min-height:0;overflow-y:auto}
+.sec{padding:9px 12px}
+.sec h2{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--royal);margin-bottom:6px;display:flex;align-items:center;gap:7px}
+.invoice{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.3fr;gap:10px}
+.invoice small,.lbl{display:block;font-size:9.5px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.invoice span{font-weight:700;font-size:12px}
+select,.in{width:100%;border:1px solid var(--line);border-radius:8px;background:#FAFAFE;padding:4px 8px;font-size:12px;font-weight:600;height:30px}
+.items{flex:1;min-height:120px;display:flex;flex-direction:column}
+.scroll{flex:1;min-height:0;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th{position:sticky;top:0;background:#F7F6FC;color:var(--muted);text-align:left;font-size:10px;text-transform:uppercase;padding:5px 7px;white-space:nowrap}
+td{padding:4px 7px;border-bottom:1px solid var(--line);white-space:nowrap}
+.r{text-align:right}
+.empty{text-align:center;color:var(--muted);padding:18px}
+.cust{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:8px;align-items:end}
+.menu{position:absolute;left:0;right:0;top:100%;margin-top:3px;background:#fff;border:1px solid var(--line);border-radius:9px;box-shadow:0 10px 24px rgba(30,20,90,.16);z-index:5;max-height:150px;overflow:auto;display:none}
+.menu button{display:block;width:100%;text-align:left;padding:5px 10px;font-size:11.5px}.menu button:hover{background:var(--lav)}
+.pay{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.pay button{border:1px solid var(--line);border-radius:9px;padding:6px 2px;font-weight:700;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.pay button.on{background:var(--lav);border-color:var(--brand);color:var(--brand)}
+.split{display:none;margin-top:7px;gap:5px;flex-direction:column}
+.split .row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.line{display:flex;justify-content:space-between;padding:2.5px 0;font-size:12px;color:var(--muted)}
+.line span:last-child{color:var(--text);font-weight:700}
+.grand{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--gold-soft);margin-top:5px;padding-top:6px;font-weight:800}
+.grand span:last-child{font-size:23px;color:var(--royal)}
+.finish{display:flex;flex-direction:column;gap:6px}
+.finish .two{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.finish .btn{height:36px}
+.warnbox{font-size:11px;font-weight:700;color:var(--bad)}
+
+.drawer{position:fixed;top:0;right:0;bottom:0;width:360px;background:#fff;box-shadow:-12px 0 30px rgba(30,20,90,.2);display:none;flex-direction:column;z-index:8;border-left:2px solid var(--gold-soft)}
+.drawer .dh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.drawer .dl{flex:1;overflow:auto;padding:0 14px}
+.drawer .it{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.drawer .df{padding:12px 14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
+.note{position:fixed;left:50%;top:15px;transform:translateX(-50%);background:#1B1838;color:#fff;border-radius:99px;padding:5px 8px 5px 14px;font-size:11.5px;display:flex;gap:10px;white-space:nowrap;z-index:9}
+.note button{color:#CFC2FF;font-weight:700}
+.toast{position:fixed;right:16px;top:72px;background:#1B1838;color:#fff;border-radius:9px;padding:9px 13px;font-size:12px;display:none;z-index:10;max-width:340px}
+@media(max-width:1243px){.pic{width:46px;height:46px}.prod{padding:8px}.price{font-size:13.5px}.qty button{width:20px}.checkout{grid-template-columns:minmax(0,1fr) 300px}.hide{display:none}}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.checkout{grid-template-columns:1fr;overflow:auto}.col{overflow:visible}}
+@media(max-height:700px){.sec{padding:6px 10px}.sec h2{margin-bottom:4px}.col{gap:6px}.checkout{gap:8px;padding:7px 12px}.pay button{padding:4px 2px}.pay button svg{display:none}.finish .btn{height:30px}.grand span:last-child{font-size:19px}.line{padding:1px 0;font-size:11.5px}select,.in{height:27px}}
+</style>
+</head>
+<body>
+<svg style="display:none">
+<symbol id="i-bill" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M7 2h10v20H7zM11 18h2"/></symbol>
+<symbol id="i-bike" viewBox="0 0 24 24"><path d="M6 19a4 4 0 100-8 4 4 0 000 8zM18 19a4 4 0 100-8 4 4 0 000 8zM6 15l4-7h5l3 7M9 8H7M15 8l-1-3h3"/></symbol>
+<symbol id="i-tv" viewBox="0 0 24 24"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><path d="M11 18a7 7 0 100-14 7 7 0 000 14zM21 21l-5-5"/></symbol>
+<symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 8v8M11 8v8M16 8v8"/></symbol>
+<symbol id="i-keys" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M8 14h8"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11L21 7H6M9 20a1 1 0 100-2 1 1 0 000 2zM17 20a1 1 0 100-2 1 1 0 000 2z"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 3.5-6 8-6s8 2 8 6"/></symbol>
+<symbol id="i-cash" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM12 15a3 3 0 100-6 3 3 0 000 6z"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 10h18M7 15h4"/></symbol>
+<symbol id="i-split" viewBox="0 0 24 24"><path d="M6 3v6l6 6v6M18 3v6l-6 6"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4v-7h16v7h-3M7 14h10v7H7z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></symbol>
+</svg>
+
+<div class="app">
+  <aside>
+    <div class="brand"><div class="logo"><svg class="i"><use href="#i-bill"/></svg></div><div><b>M2P NEXUS</b><span>Services</span></div></div>
+    <nav id="menu"></nav>
+  </aside>
+  <div class="main">
+    <header><div class="search"><svg class="i"><use href="#i-search"/></svg>Search anything...</div><div style="display:flex;gap:9px;align-items:center;font-weight:700"><span class="av">AU</span>Admin User</div></header>
+
+    <!-- STEP 1 -->
+    <section class="stage on" id="s1">
+      <div class="top">
+        <div><h1>POS Billing</h1><div class="steps"><span class="cur"><b>1</b>Select products</span>—<span><b>2</b>Checkout</span></div></div>
+        <div class="chips">
+          <div class="chip"><small>Invoice number</small><span>Assigned on completion</span></div>
+          <div class="chip"><small>Cashier</small><span>Admin User</span></div>
+          <div class="chip"><small>Session date</small><span id="date"></span></div>
+          <button class="btn" data-toast="F2 search · F3 barcode · F4 hold · F8 checkout or complete · F9 cancel sale"><svg class="i"><use href="#i-keys"/></svg>Shortcuts</button>
+        </div>
+      </div>
+      <div class="tools">
+        <div class="scan">
+          <label class="box"><svg class="i"><use href="#i-search"/></svg><input id="q" placeholder="Search by product name, SKU or barcode..."></label>
+          <button class="btn primary" style="height:36px" onclick="document.getElementById('q').focus()"><svg class="i"><use href="#i-scan"/></svg>Scan barcode</button>
+        </div>
+        <div class="cats" id="cats"></div>
+      </div>
+      <div class="grid" id="grid"></div>
+      <div class="cartbar">
+        <div class="sums">
+          <div><small>Selected items</small><b id="b-items">0</b></div>
+          <div><small>Total quantity</small><b id="b-qty">0</b></div>
+          <div class="money"><small>Estimated subtotal</small><b id="b-sub">₹0</b></div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" style="height:38px" id="view"><svg class="i"><use href="#i-cart"/></svg>View Cart</button>
+          <button class="btn royal" style="height:38px;padding:0 18px" id="go">Proceed to Checkout <kbd style="font-size:10px;opacity:.8">F8</kbd><svg class="i"><use href="#i-next"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="stage" id="s2">
+      <div class="top">
+        <div><h1>Checkout</h1><div class="steps"><span><b>1</b>Select products</span>—<span class="cur"><b>2</b>Checkout</span></div></div>
+        <div class="chips"><button class="btn" data-back="1"><svg class="i"><use href="#i-back"/></svg>Return to Product Selection</button><button class="btn" data-toast="Holds this bill so you can start another"><svg class="i"><use href="#i-clock"/></svg>Hold Bill</button></div>
+      </div>
+      <div class="checkout">
+        <div class="col">
+          <div class="card sec invoice">
+            <div><small>Invoice number</small><span>Assigned on completion</span></div>
+            <div><small>Date</small><span id="date2"></span></div>
+            <div><small>Cashier</small><span>Admin User</span></div>
+            <div><small>Warehouse (default: Main Store)</small><select id="wh"><option>Main Store</option><option>m2p ventures</option><option>M2P COCOS</option></select></div>
+          </div>
+          <div class="card sec items">
+            <h2><svg class="i"><use href="#i-cart"/></svg>Selected products</h2>
+            <div class="scroll"><table><thead><tr><th>Product</th><th>Quantity</th><th class="r">Unit price</th><th class="r">GST</th><th class="r hide">Discount</th><th class="r">Line total</th><th></th></tr></thead><tbody id="lines"></tbody></table></div>
+          </div>
+          <div class="card sec">
+            <h2><svg class="i"><use href="#i-user"/></svg>Customer</h2>
+            <div class="cust">
+              <div style="position:relative"><span class="lbl">Find existing customer</span><input class="in" id="find" placeholder="Name or mobile..." autocomplete="off"><div class="menu" id="matches"></div></div>
+              <div><span class="lbl">Customer name</span><input class="in" id="cname" placeholder="Walk-in Customer"></div>
+              <div><span class="lbl">Mobile number</span><input class="in" id="cphone" placeholder="10-digit mobile"></div>
+              <div style="display:flex;gap:5px"><button class="btn" id="walkin" style="height:30px">Walk-in</button><button class="btn" style="height:30px" data-toast="Opens the New Customer form and saves the customer">+ New</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="card sec">
+            <h2>Discount on bill</h2>
+            <div style="display:flex;align-items:center;gap:8px"><input class="in" id="disc" type="number" min="0" max="100" value="0" style="width:90px"><span style="font-weight:700">%</span></div>
+          </div>
+          <div class="card sec">
+            <h2>Payment method</h2>
+            <div class="pay" id="pay">
+              <button class="on" data-m="Cash"><svg class="i"><use href="#i-cash"/></svg>Cash</button>
+              <button data-m="Card"><svg class="i"><use href="#i-card"/></svg>Card</button>
+              <button data-m="UPI"><svg class="i"><use href="#i-phone"/></svg>UPI</button>
+              <button data-m="Split"><svg class="i"><use href="#i-split"/></svg>Split</button>
+              <button data-m="Credit"><svg class="i"><use href="#i-clock"/></svg>Credit</button>
+            </div>
+            <div class="split" id="split">
+              <div class="row"><select aria-label="First method"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank</option></select><input class="in sp" type="number" placeholder="Amount"></div>
+              <div class="row"><select aria-label="Second method"><option>UPI</option><option>Cash</option><option>Card</option><option>Bank</option></select><input class="in sp" type="number" placeholder="Amount"></div>
+              <div id="left" class="warnbox"></div>
+            </div>
+          </div>
+          <div class="card sec">
+            <h2>Bill summary</h2>
+            <div class="line"><span>Subtotal</span><span id="t-sub"></span></div>
+            <div class="line"><span>Discount</span><span id="t-disc"></span></div>
+            <div class="line"><span>CGST</span><span id="t-cgst"></span></div>
+            <div class="line"><span>SGST</span><span id="t-sgst"></span></div>
+            <div class="line"><span>Round off</span><span id="t-round"></span></div>
+            <div class="grand"><span>GRAND TOTAL</span><span id="t-total"></span></div>
+          </div>
+          <div class="finish">
+            <button class="btn royal" id="print" data-final="Saves the bill, then opens the receipt page to print"><svg class="i"><use href="#i-print"/></svg>Complete &amp; Print Bill <kbd style="font-size:10px;opacity:.8">F8</kbd></button>
+            <button class="btn primary" id="done" data-final="Saves the bill and shows the receipt with send options"><svg class="i"><use href="#i-check"/></svg>Complete Sale</button>
+            <div class="two"><button class="btn danger" id="cancel">Cancel Sale</button><button class="btn" data-back="1">Add more products</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="drawer" id="drawer" aria-label="Cart">
+  <div class="dh"><b>Cart</b><button class="btn" id="close">Close</button></div>
+  <div class="dl" id="mini"></div>
+  <div class="df"><div class="line"><span>Estimated subtotal</span><span id="d-sub"></span></div><button class="btn royal" id="go2">Proceed to Checkout</button></div>
+</div>
+<div class="note" id="note">Preview only. No bill is saved. <button onclick="this.parentNode.remove()">Hide</button></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const ic = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
+const money = n => '₹' + Number(n).toLocaleString('en-IN', {maximumFractionDigits:2});
+$('menu').innerHTML = ['Dashboard','POS Billing','Products','Categories','Inventory','Warehouses','Purchases','Suppliers','Customers','Sales Returns','Employees','Reports & Analytics','Accounting','Settings'].map(m => `<div class="${m==='POS Billing'?'on':''}">${ic('box')}${m}</div>`).join('');
+const today = new Date().toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'});
+$('date').textContent = today; $('date2').textContent = today;
+
+const products = [
+  {n:'E2E Return Test Product',s:'PROD-E2E-RET',c:'Electronics',p:200,g:0,q:5,m:5,i:'box'},
+  {n:'GALAXY S25 ULTRA',s:'SKU-404827387',c:'Electronics',p:62000,g:18,q:14,m:5,i:'phone'},
+  {n:'LED 4k UHD',s:'SKU-992868783',c:'Electronics',p:5999,g:18,q:0,m:10,i:'tv'},
+  {n:'PlayStation 5 Pro',s:'PS5-PRO-ENTERPRISE',c:'Electronics',p:69999.99,g:18,q:203,m:5,i:'box'},
+  {n:'sony A20',s:'SKU-635684872',c:'Electronics',p:35000,g:18,q:294,m:10,i:'phone'},
+  {n:'YAMAHA-R15',s:'SKU-484183221',c:'Vehicle',p:250000,g:18,q:35,m:10,i:'bike'}];
+const customers = [['sabha','9597595892'],['Test Customer 23.7 (Updated)','9909024621'],['Test Customer 23.7 (Updated)','9909005195'],['Retail Customer','+91 99999 88888']];
+let cat = 'All', method = 'Cash';
+const cart = new Map(), pick = products.map(() => 1);
+
+function totals(){
+  let sub = 0, gst = 0;
+  cart.forEach((qty,i) => { const v = products[i].p*qty; sub += v; gst += v*products[i].g/100; });
+  const disc = sub*Math.min(100,Math.max(0,+$('disc').value||0))/100;
+  const precise = sub - disc + gst, total = Math.round(precise);
+  return {sub, disc, cgst:gst/2, sgst:gst/2, round:total-precise, total, items:cart.size, qty:[...cart.values()].reduce((a,b)=>a+b,0)};
+}
+function grid(){
+  const q = $('q').value.trim().toLowerCase();
+  $('cats').innerHTML = ['All','Electronics','Vehicle'].map(c => `<button class="${c===cat?'on':''}" data-cat="${c}">${c==='All'?'All Products':c}</button>`).join('');
+  $('grid').innerHTML = products.map((p,i) => (cat!=='All'&&p.c!==cat) || !(p.n+p.s).toLowerCase().includes(q) ? '' :
+    `<div class="prod ${p.q?'':'off'}"><div class="head"><div class="pic">${ic(p.i)}</div><div class="info"><b class="name" title="${p.n}">${p.n}</b><span class="sku">SKU: ${p.s}</span><span class="price">${money(p.p)}</span></div></div>
+      <div><span class="stock ${!p.q?'out':p.q<=p.m?'low':''}">${p.q?p.q+' in stock':'Out of stock'}</span>${cart.has(i)?` <span class="stock" style="background:var(--lav);color:var(--brand)">${cart.get(i)} in cart</span>`:''}</div>
+      <div class="foot"><span class="qty"><button data-pick="${i}" data-d="-1" aria-label="Less">−</button><span>${pick[i]}</span><button data-pick="${i}" data-d="1" aria-label="More">+</button></span><button class="btn royal" data-add="${i}" ${p.q?'':'disabled'}>${ic('cart')}Add</button></div></div>`).join('') || '<p class="empty">No products match.</p>';
+}
+function render(){
+  const t = totals();
+  $('b-items').textContent = t.items; $('b-qty').textContent = t.qty; $('b-sub').textContent = money(t.sub); $('d-sub').textContent = money(t.sub);
+  $('view').disabled = $('go').disabled = $('go2').disabled = !t.items;
+  const qtyBox = (i,qty) => `<span class="qty"><button data-q="${i}" data-d="-1" aria-label="Less">−</button><span>${qty}</span><button data-q="${i}" data-d="1" aria-label="More">+</button></span>`;
+  $('lines').innerHTML = [...cart].map(([i,qty]) => { const p = products[i], v = p.p*qty; return `<tr><td><b>${p.n}</b><span class="sku">${p.s}</span></td><td>${qtyBox(i,qty)}</td><td class="r">${money(p.p)}</td><td class="r">${p.g}%</td><td class="r hide">0%</td><td class="r"><b>${money(v + v*p.g/100)}</b></td><td class="r"><button data-del="${i}" aria-label="Remove" style="color:var(--bad)">${ic('trash')}</button></td></tr>`; }).join('') || '<tr><td colspan="7" class="empty">No products. Go back and add some.</td></tr>';
+  $('mini').innerHTML = [...cart].map(([i,qty]) => `<div class="it"><span style="min-width:0"><b>${products[i].n}</b><span class="sku">${money(products[i].p)} each</span></span><span style="display:flex;gap:8px;align-items:center">${qtyBox(i,qty)}<button data-del="${i}" aria-label="Remove" style="color:var(--bad)">${ic('trash')}</button></span></div>`).join('') || '<p class="empty">Your cart is empty.</p>';
+  $('t-sub').textContent = money(t.sub); $('t-disc').textContent = '- ' + money(t.disc); $('t-cgst').textContent = money(t.cgst); $('t-sgst').textContent = money(t.sgst);
+  $('t-round').textContent = (t.round>=0?'+':'- ') + money(Math.abs(t.round)); $('t-total').textContent = money(t.total);
+  $('split').style.display = method === 'Split' ? 'flex' : 'none';
+  const paid = [...document.querySelectorAll('.sp')].reduce((a,e) => a + (+e.value||0), 0), left = t.total - paid;
+  $('left').textContent = Math.abs(left) < .01 ? 'Fully allocated' : left > 0 ? 'Remaining: ' + money(left) : 'Over by: ' + money(-left);
+  $('left').style.color = Math.abs(left) < .01 ? 'var(--ok)' : 'var(--bad)';
+  $('done').disabled = $('print').disabled = !t.items || (method==='Split' && Math.abs(left) >= .01);
+  grid();
+}
+function stage(n){
+  if(n === 2 && !cart.size) return;
+  $('s1').classList.toggle('on', n===1); $('s2').classList.toggle('on', n===2); $('drawer').style.display = 'none';
+}
+function add(i, n){
+  const next = (cart.get(i)||0) + n;
+  if(next > products[i].q) return toast('Only ' + products[i].q + ' in stock.');
+  next > 0 ? cart.set(i,next) : cart.delete(i); render();
+}
+let timer;
+function toast(m){ $('toast').textContent = m; $('toast').style.display = 'block'; clearTimeout(timer); timer = setTimeout(() => $('toast').style.display='none', 2600); }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b){ $('matches').style.display='none'; return; }
+  const d = b.dataset;
+  if(d.cat){ cat = d.cat; grid(); }
+  if(d.pick){ const i = +d.pick; pick[i] = Math.min(Math.max(1, products[i].q), Math.max(1, pick[i] + +d.d)); grid(); }
+  if(d.add){ const i = +d.add; add(i, pick[i]); pick[i] = 1; grid(); }
+  if(d.q) add(+d.q, +d.d);
+  if(d.del){ cart.delete(+d.del); render(); }
+  if(d.back) stage(1);
+  if(d.m){ method = d.m; [...$('pay').children].forEach(x => x.classList.toggle('on', x===b)); render(); }
+  if(d.toast) toast('Preview: ' + d.toast);
+  if(d.final) toast(method==='Credit' && !$('cphone').value ? 'Preview: Credit needs a saved customer.' : 'Preview: ' + d.final + '. No bill was saved.');
+  if(d.c !== undefined){ const c = customers[+d.c]; $('cname').value = c[0]; $('cphone').value = c[1]; $('find').value = ''; $('matches').style.display='none'; }
+  if(b.id === 'view') $('drawer').style.display = 'flex';
+  if(b.id === 'close') $('drawer').style.display = 'none';
+  if(b.id === 'go' || b.id === 'go2') stage(2);
+  if(b.id === 'walkin'){ $('cname').value = ''; $('cphone').value = ''; $('find').value = ''; }
+  if(b.id === 'cancel' && confirm('Cancel this sale and empty the cart?')){ cart.clear(); render(); stage(1); }
+});
+$('find').oninput = e => { const v = e.target.value.toLowerCase(); const m = v ? customers.map((c,i)=>[c,i]).filter(([c]) => (c[0]+c[1]).toLowerCase().includes(v)) : [];
+  $('matches').innerHTML = m.map(([c,i]) => `<button data-c="${i}">${c[0]} · ${c[1]}</button>`).join(''); $('matches').style.display = m.length ? 'block' : 'none'; };
+$('q').oninput = grid;
+$('q').onkeydown = e => { if(e.key !== 'Enter') return; const v = $('q').value.trim().toLowerCase(); const i = products.findIndex(p => p.s.toLowerCase() === v); if(i >= 0){ add(i,1); $('q').value=''; grid(); } };
+$('disc').oninput = render;
+document.querySelectorAll('.sp').forEach(e => e.oninput = render);
+addEventListener('keydown', e => {
+  if(e.key === 'F8'){ e.preventDefault(); $('s1').classList.contains('on') ? stage(2) : $('print').click(); }
+  if(e.key === 'F2' || e.key === 'F3'){ e.preventDefault(); stage(1); $('q').focus(); }
+  if(e.key === 'F9' && cart.size){ e.preventDefault(); $('cancel').click(); }
+  if(e.key === 'Escape') $('drawer').style.display = 'none';
+});
+add(1,1); add(4,1);
+</script>
+</body>
+</html>

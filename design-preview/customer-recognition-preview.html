@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Recognition Preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { padding: 18px 16px 30px; background: #f8f8fc; color: #1b1838; font: 13px/1.45 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 18px; font-weight: 800; }
+  .note { margin: 2px 0 14px; color: #6e6a86; font-size: 12px; }
+  .state { margin: 16px 0 5px; font-size: 13px; font-weight: 800; }
+  .state span { color: #6e6a86; font-weight: 600; }
+
+  /* Same values as the checkout screen today (pos.module.css) */
+  .sec { padding: 9px 12px; border: 1px solid #ecebf5; border-radius: 11px; background: #fff; box-shadow: 0 3px 10px rgb(60 40 140 / 0.06); }
+  .heading { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; color: #3b1a9e; font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+  .customer { display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; align-items: end; gap: 8px; }
+  .label { display: block; color: #6e6a86; font-size: 9.5px; font-weight: 700; text-transform: uppercase; }
+  .field { width: 100%; height: 30px; min-width: 0; padding: 4px 8px; border: 1px solid #ecebf5; border-radius: 8px; background: #fafafe; font: 600 12px "Segoe UI", system-ui, sans-serif; color: #1b1838; }
+  .field::placeholder { color: #9a96b0; }
+  .actions { display: flex; gap: 8px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid #ecebf5; border-radius: 9px; background: #fff; font: 700 12px "Segoe UI", system-ui, sans-serif; color: #1b1838; white-space: nowrap; }
+  svg { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* New parts */
+  .box { position: relative; }
+  .box .field { padding-right: 28px; }
+  .box svg, .box i { position: absolute; right: 8px; bottom: 8px; }
+  .spin { width: 14px; height: 14px; border: 2px solid #d9d4f5; border-top-color: #5636e8; border-radius: 50%; animation: turn 0.8s linear infinite; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+  .field.saved { border-color: #bfe8d8; background: #effaf5; }
+  .field.bad { border-color: #e7a3b0; background: #fff6f7; }
+  .field.ask { border-color: #5636e8; background: #fff; }
+  .ok { color: #0e7a57; }
+  .no { color: #c42b4a; }
+  .status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 22px; margin-top: 6px; font-size: 11px; font-weight: 700; color: #6e6a86; }
+  .badge { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 9px; border-radius: 99px; font-size: 10.5px; font-weight: 800; }
+  .badge svg { width: 11px; height: 11px; stroke-width: 3; }
+  .b-old { background: #dcf5ea; color: #0e7a57; }
+  .b-new { background: #ede9ff; color: #3b1a9e; }
+  .b-bad { background: #fde7eb; color: #c42b4a; }
+  .b-wait { background: #f0eff6; color: #55516e; }
+  .b-warn { background: #fff1d6; color: #8a5a00; }
+  .retry { height: 22px; padding: 0 10px; border: 1px solid #ecebf5; border-radius: 7px; background: #fff; color: #3b1a9e; font: 700 11px "Segoe UI", system-ui, sans-serif; }
+
+  @media (max-width: 640px) { .customer { grid-template-columns: 1fr 1fr; } .customer > :first-child { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Customer Recognition Preview</h1>
+  <p class="note">Checkout screen, Customer box only. Names and numbers are samples. Nothing in the app has changed yet.</p>
+
+  <svg style="display:none">
+    <symbol id="user" viewBox="0 0 24 24"><path d="m16 11 2 2 4-4M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M19 8v6M22 11h-6"/><circle cx="9" cy="7" r="4"/></symbol>
+    <symbol id="tick" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="warn" viewBox="0 0 24 24"><path d="M12 8v5M12 17h.01"/><circle cx="12" cy="12" r="9"/></symbol>
+  </svg>
+
+  <div id="cards"></div>
+</main>
+<script>
+const card = (s) => `
+  <p class="state">${s.title} <span>${s.help}</span></p>
+  <div class="sec">
+    <h2 class="heading"><svg><use href="#user"/></svg>Customer</h2>
+    <div class="customer">
+      <label><span class="label">Find existing customer</span><input class="field" placeholder="Name or mobile..." readonly></label>
+      <label><span class="label">Customer name</span><input class="field ${s.nameClass || ""}" value="${s.name || ""}" placeholder="${s.namePlace || "Walk-in Customer"}" readonly></label>
+      <label class="box"><span class="label">Mobile number</span><input class="field ${s.phoneClass || ""}" value="${s.phone}" readonly>${s.icon || ""}</label>
+      <div class="actions"><button class="btn">Walk-in</button><button class="btn"><svg><use href="#plus"/></svg>New</button></div>
+    </div>
+    <p class="status">${s.status}</p>
+  </div>`;
+const tick = '<svg class="ok"><use href="#tick"/></svg>';
+const bad = '<svg class="no"><use href="#warn"/></svg>';
+document.getElementById("cards").innerHTML = [
+  { title: "1. First visit", help: "— number is not saved yet. Cashier types the name.",
+    phone: "90000 00002", name: "Karthik", nameClass: "ask",
+    status: '<span class="badge b-new">New Customer</span> Will be saved when the sale is completed.' },
+  { title: "2. Next visit", help: "— cashier types only the number. The name fills itself.",
+    phone: "90000 00001", name: "Priya", nameClass: "saved", phoneClass: "saved", icon: tick,
+    status: '<span class="badge b-old"><svg><use href="#tick"/></svg>Existing Customer</span> Credit limit ₹5,000 · Due ₹0' },
+  { title: "3a. Wrong number", help: "— not a valid Indian mobile number.",
+    phone: "12345 67890", phoneClass: "bad", icon: bad,
+    status: '<span class="badge b-bad">Invalid number</span> Enter 10 digits starting with 6, 7, 8 or 9. Customer will not be saved.' },
+  { title: "3b. Still typing", help: "— number is not complete. No search yet.",
+    phone: "90000", status: '<span class="badge b-wait">5 of 10 digits</span>' },
+  { title: "While searching", help: "— for a moment after the 10th digit.",
+    phone: "90000 00001", icon: '<i class="spin"></i>',
+    status: '<span class="badge b-wait">Checking…</span>' },
+  { title: "Search failed", help: "— server or database problem. The sale still works.",
+    phone: "90000 00001",
+    status: '<span class="badge b-warn">Could not check</span> You can still complete the sale. <button class="retry">Retry</button>' },
+].map(card).join("");
+</script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phone Camera https Preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { padding: 18px 16px 40px; background: #f8f8fc; color: #1b1838; font: 13px/1.45 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 940px; margin: 0 auto; }
+  h1 { font-size: 19px; font-weight: 800; }
+  h2 { margin: 30px 0 4px; padding-bottom: 5px; border-bottom: 2px solid #eee0c0; font-size: 15px; font-weight: 800; color: #3b1a9e; }
+  .note { margin: 2px 0 10px; color: #6e6a86; font-size: 12px; }
+  .card { border: 1px solid #ecebf5; border-radius: 11px; background: #fff; box-shadow: 0 3px 10px rgb(60 40 140 / 0.06); }
+  .pad { padding: 10px 12px; }
+  .small { color: #6e6a86; font-size: 11px; font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+  .btn, .royal { display: inline-flex; align-items: center; justify-content: center; height: 34px; padding: 0 14px; border: 1px solid #ecebf5; border-radius: 9px; background: #fff; color: #1b1838; font: 700 12px "Segoe UI", system-ui, sans-serif; }
+  .royal { border-color: #3b1a9e; background: linear-gradient(135deg, #3b1a9e, #5636e8); color: #fff; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 10px; border-radius: 99px; font-size: 11px; font-weight: 800; }
+  .ok { background: #dcf5ea; color: #0e7a57; }
+  .warn { background: #fff1d6; color: #8a5a00; }
+  .bad { background: #fde7eb; color: #c42b4a; }
+
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .node { padding: 10px 14px; border: 1px solid #ecebf5; border-radius: 10px; background: #fff; text-align: center; font-weight: 700; }
+  .node small { display: block; color: #6e6a86; font-size: 10.5px; font-weight: 600; }
+  .node.new { outline: 2px dashed #d9a441; outline-offset: 2px; background: #fffaf0; }
+  .arrow { color: #9a96b0; font-weight: 800; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { padding: 6px 10px; border-bottom: 1px solid #ecebf5; text-align: left; vertical-align: top; }
+  th { color: #6e6a86; font-size: 10px; text-transform: uppercase; }
+  .scroll { overflow-x: auto; }
+
+  .phones { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+  .phone { width: 235px; padding: 8px; border-radius: 26px; background: #1b1838; }
+  .screen { display: flex; flex-direction: column; height: 440px; overflow: hidden; border-radius: 19px; background: #fff; }
+  .bar { display: flex; align-items: center; gap: 6px; margin: 8px; padding: 6px 10px; border-radius: 99px; background: #f0eff6; font-size: 11px; font-weight: 700; }
+  .lock { color: #0e7a57; }
+  .center { display: flex; flex: 1; flex-direction: column; justify-content: center; gap: 10px; padding: 14px; text-align: center; }
+  .list { padding: 10px 14px; text-align: left; font-size: 12px; font-weight: 600; }
+  .list li { padding: 7px 0; border-bottom: 1px solid #ecebf5; list-style: none; }
+  .list li.on { color: #3b1a9e; font-weight: 800; }
+  .dialog { margin: 14px; padding: 14px; border-radius: 14px; background: #f3f0ff; box-shadow: 0 6px 18px rgb(30 20 90 / 0.2); text-align: left; }
+  .dialog b { display: block; margin-bottom: 4px; }
+  .acts { display: flex; justify-content: flex-end; gap: 14px; margin-top: 12px; color: #3b1a9e; font-weight: 800; }
+  .view { position: relative; display: grid; place-items: center; height: 150px; background: #26243c; }
+  .frame { position: relative; width: 150px; height: 74px; border: 3px solid #fff; border-radius: 12px; }
+  .bars { position: absolute; inset: 14px 12px; background: repeating-linear-gradient(90deg, #fff 0 2px, transparent 2px 5px, #fff 5px 9px, transparent 9px 12px); opacity: 0.85; }
+  .laser { position: absolute; left: 8px; right: 8px; top: 50%; height: 2px; background: #ff4d6d; }
+  .status { padding: 7px 12px; background: #effaf5; color: #0e7a57; font-size: 11.5px; font-weight: 700; }
+  .cap { width: 235px; margin-top: 6px; text-align: center; font-size: 11.5px; font-weight: 700; color: #6e6a86; }
+
+  .panel { width: 310px; overflow: hidden; box-shadow: 0 10px 26px rgb(30 20 90 / 0.14); }
+  .phead { padding: 10px 12px; background: linear-gradient(135deg, #3b1a9e, #5636e8); color: #fff; font-weight: 800; }
+  .pbody { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; text-align: center; }
+  .qr { width: 110px; height: 110px; border: 1px solid #ecebf5; border-radius: 8px; background: repeating-conic-gradient(#1b1838 0 25%, #fff 0 50%) 0 0 / 14px 14px; }
+  .foot { padding: 8px 12px; border-top: 1px solid #ecebf5; background: #fafafe; }
+  code { padding: 1px 6px; border-radius: 6px; background: #f0eff6; font: 600 11.5px Consolas, monospace; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Phone Camera over https (Option B) – Preview</h1>
+  <p class="note">The phone camera works only on a secure <b>https</b> address. This sets up a private https address for your shop network. Nothing in your app has changed yet. Parts with a dashed gold line are new.</p>
+
+  <h2>1. How it will work</h2>
+  <div class="card pad">
+    <div class="flow">
+      <div class="node">Phone<small>on your shop Wi-Fi</small></div>
+      <span class="arrow">→ https →</span>
+      <div class="node new">HTTPS door<small>port 3443 · new, small helper</small></div>
+      <span class="arrow">→ http →</span>
+      <div class="node">BillMaster<small>port 3000 · unchanged</small></div>
+    </div>
+    <p class="small" style="margin-top:10px">The door only adds the secure lock. Your POS, database and the PC address <code>http://localhost:3000</code> stay exactly as they are.</p>
+  </div>
+
+  <h2>2. Who does what</h2>
+  <div class="card scroll">
+    <table>
+      <tr><th>Step</th><th>Me</th><th>You</th></tr>
+      <tr><td>Make a certificate for this computer (<code>192.168.0.9</code> and <code>localhost</code>)</td><td>Yes. Uses OpenSSL that is already on this computer. No downloads.</td><td>—</td></tr>
+      <tr><td>Add the HTTPS door</td><td>Yes. One small file, plain Node, no new package.</td><td>—</td></tr>
+      <tr><td>Start entry “phone-https”</td><td>Yes</td><td>Start it, as you start the app today</td></tr>
+      <tr><td>Mobile Scanner window suggests the https address</td><td>Yes. Chosen automatically.</td><td>—</td></tr>
+      <tr><td>Allow port 3443 in Windows Firewall</td><td>I give you one command</td><td>Run it once, as Administrator (if Windows asks)</td></tr>
+      <tr><td>Trust the shop certificate on the phone</td><td>I put the file where the phone can download it</td><td><b>Yes, once per phone</b> (see section 3)</td></tr>
+    </table>
+  </div>
+
+  <h2>3. On the phone (once)</h2>
+  <p class="note">Android steps. Phone and computer on the same Wi-Fi. Screens are examples; your phone's wording may differ a little.</p>
+  <div class="phones">
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="bar">⚠ 192.168.0.9:3000/certs/billmaster-local-ca.crt</div>
+        <div class="center">
+          <b>Download the shop certificate</b>
+          <p class="small">Open this address on the phone. The file <b>billmaster-local-ca.crt</b> downloads.</p>
+          <div class="royal" style="width:100%">Download</div>
+        </div>
+      </div></div>
+      <p class="cap">1. Download</p>
+    </div>
+    <div>
+      <div class="phone"><div class="screen">
+        <div style="padding:14px;font-weight:800">Settings</div>
+        <ul class="list">
+          <li>Security and privacy</li>
+          <li class="on">More security settings ›</li>
+          <li class="on">Encryption and credentials ›</li>
+          <li class="on">Install a certificate ›</li>
+          <li class="on">CA certificate ›</li>
+        </ul>
+        <div class="dialog"><b>Install anyway?</b><span class="small">Android warns that a CA certificate lets someone watch traffic. This one is yours, made for your shop.</span><div class="acts"><span>Cancel</span><span>Install anyway</span></div></div>
+      </div></div>
+      <p class="cap">2. Install it (Settings)</p>
+    </div>
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="bar"><span class="lock">🔒</span> https://192.168.0.9:3443/scan</div>
+        <div class="center">
+          <b>No warning. The lock is shown.</b>
+          <p class="small">Open the scanner page as before. The address now starts with <b>https</b>.</p>
+          <div class="dialog" style="margin:0"><b>Allow BillMaster to use the camera?</b><div class="acts"><span>Don't allow</span><span>Allow</span></div></div>
+        </div>
+      </div></div>
+      <p class="cap">3. Open the https address</p>
+    </div>
+    <div>
+      <div class="phone"><div class="screen">
+        <div class="bar"><span class="lock">🔒</span> 192.168.0.9:3443/scan</div>
+        <div class="status">● Connected to POS · Admin User</div>
+        <div class="view"><div class="frame"><div class="bars"></div><div class="laser"></div></div></div>
+        <div style="padding:8px 10px;display:grid;grid-template-columns:1fr 1fr;gap:6px"><div class="btn">Torch on</div><div class="btn">Stop Scanner</div></div>
+        <div style="margin:0 10px;padding:8px 10px;border:1px solid #ecebf5;border-radius:10px;background:#fafafe"><span class="small">Last scanned</span><br><b>8900000000017</b><br><span class="badge ok">✓ Added: Mango Juice 200 ml</span></div>
+      </div></div>
+      <p class="cap">4. The camera scans</p>
+    </div>
+  </div>
+
+  <h2>4. POS screen</h2>
+  <p class="note">The Mobile Scanner window picks the secure address by itself when the door is running.</p>
+  <div class="card panel">
+    <div class="phead">Mobile Scanner</div>
+    <div class="pbody">
+      <span class="badge" style="background:#f0eff6;color:#55516e">● Waiting for phone</span>
+      <div class="qr"></div>
+      <span class="small">Code works once. Expires in <b>1:48</b>.</span>
+    </div>
+    <div class="foot">
+      <p class="small">Phone opens: <b>https://192.168.0.9:3443</b> <span class="badge ok">🔒 Secure — camera works</span></p>
+    </div>
+  </div>
+
+  <h2>5. What changes and what does not</h2>
+  <div class="card scroll">
+    <table>
+      <tr><th></th><th>After this</th></tr>
+      <tr><td>PC address <code>http://localhost:3000</code></td><td>Same as today</td></tr>
+      <tr><td>Database, bills, stock, receipts</td><td>No change</td></tr>
+      <tr><td>New npm packages</td><td>None</td></tr>
+      <tr><td>New files</td><td><code>scripts/https-door.js</code>, <code>local-https/</code> (certificates and keys, kept private), <code>public/certs/billmaster-local-ca.crt</code> (public certificate only)</td></tr>
+      <tr><td>Existing files changed</td><td>Mobile Scanner address suggestion (small), <code>.claude/launch.json</code> (one new start entry)</td></tr>
+      <tr><td>On the phone</td><td>The shop certificate is trusted (a security setting on that phone)</td></tr>
+    </table>
+  </div>
+
+  <h2>6. Things to know</h2>
+  <div class="card pad">
+    <ul style="padding-left:18px">
+      <li><b>If the computer's address changes</b> (the router gives it a new number), the certificate must be made again. I can do it. The phone keeps trusting if I keep the shop key. Best fix: ask the router to always give this computer <code>192.168.0.9</code>.</li>
+      <li><b>The shop key:</b> I suggest keeping it on this computer only, never in <code>public</code>. Anyone with that key could make certificates your phone would trust. The alternative is to delete it after use, but then any address change means installing a new certificate on the phone.</li>
+      <li>The certificate is limited to local addresses (<code>192.168.x.x</code> and <code>localhost</code>) where the phone supports it.</li>
+      <li>The HTTPS door must be running, together with BillMaster, whenever a phone scans.</li>
+      <li><b>iPhone</b> needs two more taps (install the profile, then switch on trust). This preview is for Android.</li>
+      <li>This is for your shop network. If BillMaster is later hosted online with https, none of this is needed.</li>
+    </ul>
+  </div>
+</main>
+</body>
+</html>
